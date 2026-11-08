@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174f69">
+<title>PhotoFlip — Fix Your Scanned Photos</title>
+<style>
+:root{--navy:#173e54;--ink:#1e3544;--muted:#597386;--blue:#176988;--pale:#e9f4f8;--line:#d9e7ec;--green:#187244;--bg:#f4f8fa;--white:#fff;--amber:#7f570e}
+*{box-sizing:border-box}html{font-size:16px}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.48}
+main{max-width:1020px;margin:auto;padding:24px 18px 72px}header{margin:6px 0 22px}.eyebrow{font-size:.83rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);font-weight:850}h1{font-size:clamp(2.2rem,6vw,3.1rem);letter-spacing:-.04em;line-height:1.1;color:var(--navy);margin:3px 0 10px}h2{font-size:1.35rem;line-height:1.2;color:var(--navy);margin:0 0 12px}p{margin:7px 0 15px}.lede{color:var(--muted);font-size:1.08rem}.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 3px 16px #173e540b}.step{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:var(--pale);border-radius:50%;color:var(--blue);font-weight:850;margin-right:9px}
+button,.download{font:inherit;font-weight:750;color:var(--navy);background:white;border:1px solid #adc6d1;border-radius:12px;padding:10px 15px;min-height:46px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;touch-action:manipulation}button:hover:not(:disabled){background:#eef7fa}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #92c9dc;outline-offset:2px}button:disabled{opacity:.45;cursor:not-allowed}.primary,.download{background:var(--blue);border-color:var(--blue);color:white}.primary:hover:not(:disabled),.download:hover{background:#124e68;color:white}.wide{width:100%;min-height:64px;font-size:1.13rem}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.small{font-size:.9rem;color:var(--muted)}.tip,.warn,.done{padding:12px 15px;border-radius:12px;margin:15px 0;font-size:.95rem}.tip{background:#edf7fa;color:#28546b}.warn{background:#fff8e8;color:#704c14;border:1px solid #f0dfbc}.done{background:#eaf8f0;color:#155c3c;border:1px solid #cbe9d7}.hidden{display:none!important}
+.stats{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.stat{border:1px solid #dcebef;background:#f2f8fa;border-radius:12px;padding:10px 15px;flex:1 1 125px}.stat b{display:block;font-size:1.4rem;color:var(--navy)}.stat span{display:block;font-size:.8rem;color:var(--muted)}
+.preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px;flex-wrap:wrap}.preview-head strong{color:var(--navy)}.pager{display:flex;gap:8px;align-items:center}.pager button{min-height:42px;padding:8px 12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.tile{min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff;position:relative}.tile.selected{outline:3px solid #80bdd6;background:#f1faff}.thumb{width:100%;height:155px;display:grid;place-items:center;background:#edf2f4;border-radius:10px;padding:0;overflow:hidden;border:0;position:relative}.thumb:hover{background:#e8f0f3}.thumb canvas{display:block;max-width:100%;max-height:100%;object-fit:contain}.thumb:after{content:'Tap to enlarge';position:absolute;bottom:3px;right:4px;font-size:.68rem;background:#fffdfbe8;color:#385468;padding:2px 6px;border-radius:5px}.name{font-size:.81rem;overflow-wrap:anywhere;margin:9px 0 2px;min-height:2.2em;line-height:1.25}.file-status{color:var(--muted);font-size:.75rem;min-height:1.4em}.turn-row{display:flex;gap:7px;margin-top:8px}.turn-row button{flex:1;min-width:0;padding:6px 3px;font-size:.9rem;min-height:43px}.pick{display:flex;align-items:center;gap:5px;margin-top:9px;font-size:.84rem;font-weight:700;cursor:pointer}.pick input{width:18px;height:18px;accent-color:var(--blue)}.preview-note{font-size:.92rem;color:var(--muted)}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:20px}summary{cursor:pointer;font-weight:800;color:var(--navy);padding:3px 0}.choice{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;margin:9px 0}.choice:has(input:checked){background:#f0f8fb;border-color:#63a2ba}.choice input{width:20px;height:20px;accent-color:var(--blue)}.label{font-weight:750;font-size:.94rem;margin-top:14px}.batch-tools{background:#f3f9fb;border:1px solid #d7e9ef;border-radius:13px;padding:12px;margin:12px 0}.batch-tools .actions{margin:8px 0}.batch-tools button{min-height:44px}
+progress{width:100%;height:19px;border-radius:10px;accent-color:var(--green)}.progress-caption{margin-top:7px;font-weight:750;color:var(--navy)}.foot{color:var(--muted);font-size:.86rem;text-align:center;margin:24px 0}
+.viewer{position:fixed;inset:0;z-index:30;background:#102632ef;display:flex;align-items:center;justify-content:center;padding:14px}.viewer-panel{background:white;border-radius:17px;width:min(900px,100%);max-height:min(96dvh,950px);overflow:auto;padding:16px;box-shadow:0 25px 70px #0006}.viewer-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.viewer-top strong{overflow-wrap:anywhere}.viewer-image{height:min(61dvh,610px);background:#edf2f4;display:flex;align-items:center;justify-content:center;border-radius:12px;overflow:hidden;margin:12px 0}.viewer-image canvas{max-width:100%;max-height:100%;object-fit:contain}.viewer-buttons{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}.viewer-buttons button{min-height:52px;flex:1 1 135px}.viewer-help{text-align:center;font-size:.9rem;color:var(--muted);margin:11px 0 0}.viewer-page{font-size:.85rem;color:var(--muted);margin:7px 0;text-align:center}
+@media(max-width:750px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.thumb{height:144px}}@media(max-width:540px){main{padding:16px 11px 60px}.card{padding:17px 13px;border-radius:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.thumb{height:132px}.tile{padding:8px}.viewer-panel{padding:12px}.viewer-image{height:49dvh}.preview-head{font-size:.9rem}.pager button{padding:7px 9px}.turn-row button{font-size:.82rem}.lede{font-size:1rem}}
+
+/* A quiet, welcoming home for family memories */
+:root{--navy:#193f4a;--ink:#2b4247;--muted:#536d75;--blue:#176c78;--pale:#e6f2f0;--line:#dce7e3;--bg:#f7f8f5;--green:#187244}
+body{background:linear-gradient(180deg,#f3f7f4 0,#fafaf7 520px,#f7f8f5 100%)}
+main{max-width:1010px;padding-top:26px}
+.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 202px;align-items:center;gap:18px;overflow:hidden;background:radial-gradient(circle at 96% 20%,#dcece3 0%,transparent 52%),linear-gradient(118deg,#fffdf8,#eef6f2);padding:33px 36px 33px 39px;border:1px solid #e0e9e3;border-radius:25px;box-shadow:0 12px 35px #2d5d5220;margin:0 0 18px}
+.hero::before{content:"";position:absolute;left:-32px;bottom:-70px;height:160px;width:160px;background:#eff1e5;border-radius:50%;z-index:-1;opacity:.68}
+.hero .eyebrow{color:#577b71;font-size:.75rem;letter-spacing:.15em;font-weight:850}
+.brand-spark{color:#b88647;font-size:1.2rem;vertical-align:-1px;margin-right:5px}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.8rem,6.5vw,4.05rem);font-weight:700;letter-spacing:-.055em;color:#224950;margin:10px 0 12px;line-height:1.07}
+.title-swish{font:400 .51em system-ui,sans-serif;display:inline-block;color:#bb8b52;vertical-align:19%;margin-left:1px}
+.hero .lede{max-width:550px;color:#4d6468;font-size:1.075rem;line-height:1.6;margin:0 0 21px}
+.hero-steps{display:flex;align-items:center;flex-wrap:wrap;gap:9px;color:#426a65;font-size:.82rem;font-weight:800;letter-spacing:.025em}
+.hero-dot{color:#b38c62}
+.hero-art{position:relative;height:188px;min-width:172px}
+.art-shadow{position:absolute;bottom:17px;left:18px;width:170px;height:24px;background:#6a84764d;filter:blur(16px);border-radius:100%}
+.art-photo{position:absolute;width:126px;height:153px;background:#fffdf7;border:8px solid #fffdf7;border-bottom-width:27px;border-radius:4px;box-shadow:0 8px 19px #354e4850}
+.art-back{top:17px;left:10px;transform:rotate(-15deg)}.art-front{top:13px;left:66px;transform:rotate(10deg)}
+.art-scene{position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(180deg,#bcdcd6 0%,#dfe8d5 59%,#adbd9a 60%,#93af8f 100%)}
+.art-sun{position:absolute;right:16px;top:20px;height:26px;width:26px;background:#f5dfa7;border-radius:50%}
+.art-mountain{position:absolute;width:140px;height:115px;transform:rotate(45deg);border-radius:8px;background:#789e92}
+.art-mountain-one{left:-62px;top:86px}.art-mountain-two{left:33px;top:108px;background:#557d75}
+.art-arrow{position:absolute;right:0;bottom:3px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#fffdf8;color:#bb8b52;font-size:1.65rem;box-shadow:0 4px 12px #354e4824}
+.card{border-color:#e0e8e2;box-shadow:0 4px 22px #284f4510;border-radius:18px}
+.step{background:#e7f2ec;color:#1f7165}
+.primary,.download{background:#176f79;border-color:#176f79}.primary:hover:not(:disabled),.download:hover{background:#10545f}
+.help-guide{background:#fff;border:1px solid #d7e5df;border-radius:19px;overflow:hidden;box-shadow:0 5px 18px #36574a12;padding:0;margin:0 0 18px}
+.help-guide>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:15px;padding:19px 23px;background:linear-gradient(100deg,#e7f3ed,#f6f8ef);color:#244c50;min-height:82px}
+.help-guide>summary::-webkit-details-marker{display:none}
+.help-guide>summary::marker{content:""}
+.help-guide>summary:hover{background:linear-gradient(100deg,#e1efe7,#f0f7ec)}
+.guide-icon{flex:0 0 43px;height:43px;width:43px;display:grid;place-items:center;background:#fff;color:#407a72;font:700 1.4rem Georgia,serif;border:1px solid #cce1d6;box-shadow:0 3px 7px #24574812;border-radius:50%}
+.guide-summary-text{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.guide-summary-text strong{font-size:1.08rem;letter-spacing:-.015em}
+.guide-summary-text small{font-size:.91rem;font-weight:450;color:#55726b}
+.guide-chevron{font-size:1.7rem;color:#54847b;transition:transform .16s ease;line-height:1}
+.help-guide[open] .guide-chevron{transform:rotate(180deg)}
+.guide-content{padding:22px 25px 25px}
+.guide-welcome{font-size:1rem;max-width:700px;color:#48656a;margin:0 0 18px}
+.guide-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.guide-step{background:#fbfcfa;border:1px solid #e4ebe7;border-radius:14px;padding:18px 16px 18px;min-width:0}
+.guide-number{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#e8f1e9;color:#2b6b5e;font-weight:850;font-size:.83rem;letter-spacing:.025em;margin-bottom:13px}
+.guide-content h3{color:#264b4d;font-size:1.01rem;line-height:1.32;margin:0 0 8px;letter-spacing:-.01em}
+.guide-step p{margin:0;line-height:1.55;font-size:.93rem;color:#4d6466}
+.guide-download{display:flex;gap:16px;background:#eff5f0;border:1px solid #dae8dd;border-radius:15px;padding:20px;margin-top:17px}
+.guide-download-icon{width:41px;height:41px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#33735f;font-size:1.65rem;flex:0 0 41px}
+.guide-download p{font-size:.95rem;line-height:1.55;margin:0 0 6px}
+.guide-download .guide-hint{color:#516f65;font-size:.86rem;margin-bottom:0}
+.guide-questions{margin-top:24px}.guide-questions>h3{font-size:1.1rem;margin:0 0 5px}
+.guide-questions details{border:0;border-bottom:1px solid #e1eae5;padding:0;margin:0}
+.guide-questions details:first-of-type{border-top:1px solid #e1eae5}
+.guide-questions summary{position:relative;display:block;padding:14px 30px 14px 0;color:#2c5153;font-size:.95rem;line-height:1.45;font-weight:750}
+.guide-questions summary::after{content:"+";position:absolute;right:7px;top:11px;font-size:1.3rem;color:#4d8179}
+.guide-questions details[open] summary::after{content:"−"}
+.guide-questions details p{color:#526971;font-size:.93rem;margin:0 0 15px;max-width:780px}
+.guide-end{background:#faf8f1;color:#6d6856;border-radius:10px;padding:11px 14px;font-size:.92rem;margin-top:22px}
+.guide-end span{color:#b58c64;font-size:1.2rem;margin-right:5px}
+.bottom-help{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:16px;margin:8px auto;color:#58716e;font-size:.93rem}
+.bottom-help button{min-height:42px;font-size:.9rem;color:#2c736b;background:#fff;border-color:#d7e6dc;padding:8px 13px}
+.foot{margin-top:12px}
+@media(max-width:760px){.hero{grid-template-columns:1fr 128px;padding:25px 22px}.hero-art{transform:scale(.72);transform-origin:center right;margin-left:-30px}.guide-cards{grid-template-columns:1fr;gap:10px}.guide-step{display:flex;gap:15px;align-items:flex-start;padding:15px}.guide-number{flex:0 0 36px;margin-bottom:0}}
+@media(max-width:540px){main{padding-top:12px}.hero{grid-template-columns:1fr;gap:0;padding:24px 20px 21px;border-radius:19px}.hero h1{font-size:2.85rem}.hero .lede{font-size:.99rem;max-width:none;margin-bottom:14px}.hero-art{display:none}.hero-steps{font-size:.78rem;gap:7px}.help-guide{border-radius:14px}.help-guide>summary{padding:14px 13px;gap:11px;min-height:77px}.guide-icon{width:39px;height:39px;flex-basis:39px}.guide-summary-text strong{font-size:.98rem}.guide-summary-text small{font-size:.81rem}.guide-content{padding:18px 14px}.guide-step{padding:13px 11px}.guide-download{padding:15px 12px;gap:11px}.guide-download-icon{width:32px;height:32px;flex-basis:32px;font-size:1.25rem}.guide-content h3{font-size:.98rem}.guide-step p,.guide-download p{font-size:.91rem}}
+@media(prefers-reduced-motion:reduce){.guide-chevron{transition:none}}
+</style>
+</head>
+<body><main>
+<header class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="brand-spark" aria-hidden="true">✦</span> FAMILY PHOTOS, MADE SIMPLE</div>
+    <h1>PhotoFlip <span class="title-swish" aria-hidden="true">↻</span></h1>
+    <p class="lede">Make your scanned memories right-side up. Just choose, check, and save — your originals always stay safe.</p>
+    <div class="hero-steps" aria-label="Three easy steps"><span>1 · Choose</span><span class="hero-dot">·</span><span>2 · Check</span><span class="hero-dot">·</span><span>3 · Save</span></div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="art-shadow"></div>
+    <div class="art-photo art-back"><div class="art-scene"><span class="art-sun"></span><span class="art-mountain art-mountain-one"></span><span class="art-mountain art-mountain-two"></span></div></div>
+    <div class="art-photo art-front"><div class="art-scene"><span class="art-sun"></span><span class="art-mountain art-mountain-one"></span><span class="art-mountain art-mountain-two"></span></div></div>
+    <div class="art-arrow">↻</div>
+  </div>
+</header>
+<details class="help-guide" id="helpGuide">
+  <summary>
+    <span class="guide-icon" aria-hidden="true">?</span>
+    <span class="guide-summary-text"><strong>First time? Here's your easy guide.</strong><small>Tap here for step-by-step help on your iPad.</small></span>
+    <span class="guide-chevron" aria-hidden="true">⌄</span>
+  </summary>
+  <div class="guide-content">
+    <p class="guide-welcome">You don't have to change anything complicated. Follow these three steps, and PhotoFlip will take care of the rest.</p>
+    <div class="guide-cards">
+      <div class="guide-step">
+        <span class="guide-number">01</span>
+        <div><h3>Choose your pictures</h3><p>Tap <b>Choose My Photo Folder</b> below. Find the folder holding your Epson scans in the iPad <b>Files</b> app and select it.</p></div>
+      </div>
+      <div class="guide-step">
+        <span class="guide-number">02</span>
+        <div><h3>Check which way is up</h3><p>PhotoFlip makes a first guess about which pictures to turn. Look at the small previews. Tap any picture to see it bigger, then use <b>Turn Left</b> or <b>Turn Right</b> until it looks right.</p></div>
+      </div>
+      <div class="guide-step">
+        <span class="guide-number">03</span>
+        <div><h3>Save your finished pictures</h3><p>Tap <b>Make My Corrected Photos</b>, then <b>Save Pictures to iPad</b>. Your original scans aren't changed.</p></div>
+      </div>
+    </div>
+    <div class="guide-download">
+      <div class="guide-download-icon" aria-hidden="true">↓</div>
+      <div>
+        <h3>Where do my finished photos go?</h3>
+        <p>Open the iPad's <b>Files</b> app and find <b>Downloads</b>. You'll see a file named <b>PhotoFlip_Pictures…zip</b>. Just <b>tap it once</b> — a normal folder will appear. Open that folder, then <b>Corrected_Photos</b>, to see your finished pictures.</p>
+        <p class="guide-hint">A ZIP is simply a package that keeps all your pictures together. You don't need another app to open it.</p>
+      </div>
+    </div>
+    <div class="guide-questions">
+      <h3>Little questions, easy answers</h3>
+      <details><summary>My pictures are in Photos, not Files. What do I do?</summary><p>Open <b>Photos</b> on your iPad and select the scanned pictures. Tap <b>Share</b> (the square with an arrow), then <b>Save to Files</b>. You can put them in a new folder, such as “Epson Scans.” Then return to PhotoFlip.</p></details>
+      <details><summary>What if I can't choose the whole folder?</summary><p>Under the first button, tap <b>Can't select a folder? Choose pictures instead</b>. Then tap <b>Choose Individual Pictures</b> and select your scans. You can select more than one at a time.</p></details>
+      <details><summary>What if PhotoFlip turns a picture the wrong way?</summary><p>That's okay! Tap the picture in Step 2 and turn it left or right. The preview shows what you'll save, so you can check it before finishing.</p></details>
+      <details><summary>Will this erase or change my original pictures?</summary><p><b>No.</b> PhotoFlip never changes the originals. Your download includes a folder of corrected pictures and a separate backup of the originals.</p></details>
+    </div>
+    <div class="guide-end"><span aria-hidden="true">♡</span> Start with a few pictures to try it out. When you're comfortable, you can do more.</div>
+  </div>
+</details>
+<section class="card" id="chooseSection"><h2><span class="step">1</span>Choose your pictures</h2><p>Choose the folder where your Epson scans are saved.</p>
+<button class="primary wide" id="chooseFolder" type="button">📁 Choose My Photo Folder</button>
+<details><summary>Can't select a folder? Choose pictures instead</summary><div class="actions"><button id="chooseFiles" type="button">Choose Individual Pictures</button></div></details>
+<input id="folderInput" type="file" webkitdirectory multiple hidden><input id="fileInput" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.bmp,.tif,.tiff" multiple hidden>
+<p class="small">Pictures must be in the iPad's <b>Files</b> app. If they're only in Photos, export them to Files first.</p><div class="tip" id="selectionStatus" role="status">No pictures selected yet.</div></section>
+<section class="card" id="reviewSection"><h2><span class="step">2</span>Check and turn your pictures</h2><p>PhotoFlip will guess which backs need flipping. <b>Look at the previews.</b> If any picture is sideways or upside down, tap it to fix it.</p>
+<div id="stats" class="stats hidden"></div><div id="warning" class="warn hidden" role="status"></div>
+<div id="reviewArea" class="hidden">
+<div class="preview-head"><strong>Preview of your finished pictures</strong><div class="pager"><button type="button" id="prevPage">← Back</button><span id="pageLabel" class="small"></span><button type="button" id="nextPage">Next →</button></div></div>
+<div id="grid" class="grid"></div><p class="preview-note">Tap a picture to see it bigger. Use the ↶ and ↷ buttons to turn it 90° at a time.</p>
+<div class="preview-head"><span class="small" id="rangeLabel"></span><div class="pager"><button type="button" id="prevPageBottom">← Back</button><button type="button" id="nextPageBottom">Next →</button></div></div>
+<details><summary>Fix several pictures together (optional)</summary>
+<div class="batch-tools"><p class="small">Check <b>Select</b> below the pictures you want to change. Your selection is kept as you move between pages.</p>
+<div class="actions"><button type="button" id="selectPage">Select This Page</button><button type="button" id="clearSelected">Clear Selection</button></div><div id="selectedCount" class="small">0 pictures selected</div>
+<div class="actions"><button type="button" class="bulk" data-delta="-90">↶ Turn Left</button><button type="button" class="bulk" data-delta="90">↷ Turn Right</button><button type="button" class="bulk" data-delta="180">↻ Flip Upside Down</button><button type="button" id="resetSelected">Reset to Original</button></div></div></details>
+<details><summary>Change automatic flipping (optional)</summary><p class="small">Usually, every second scan is the back. If our guess is wrong, change it here.</p>
+<label class="choice"><input name="pattern" type="radio" value="auto" checked><span><b>Automatic — recommended</b><br><span class="small">Look for Epson back filenames, or flip every second file.</span></span></label>
+<label class="choice"><input name="pattern" type="radio" value="alternating"><span><b>Flip every second picture</b><br><span class="small">Front, back, front, back.</span></span></label>
+<label class="choice"><input name="pattern" type="radio" value="suffix"><span><b>Only flip Epson back files</b><br><span class="small">Filenames ending in _b or _back.</span></span></label>
+<label class="choice"><input name="pattern" type="radio" value="none"><span><b>Start with all pictures unchanged</b><br><span class="small">Manually rotate the ones that need it.</span></span></label>
+<div class="label">If flipping every other picture, which comes first?</div>
+<label class="choice"><input name="firstSide" type="radio" value="front" checked> Front (already upright)</label><label class="choice"><input name="firstSide" type="radio" value="back"> Back (upside down)</label>
+<p class="small">Any pictures you manually adjusted keep those adjustments when you change these settings. Choose a new folder to start over.</p>
+</details>
+</div></section>
+<section class="card" id="saveSection"><h2><span class="step">3</span>Save your fixed pictures</h2><p>We'll make a set of <b>Corrected Photos</b> and a separate <b>Original Backup</b>, so nothing is lost.</p>
+<button type="button" id="runBtn" class="primary wide" disabled>✓ Make My Corrected Photos</button>
+<div id="progressArea" class="hidden" aria-live="polite"><p><progress id="progressBar" max="100" value="0"></progress></p><div id="progressLabel" class="progress-caption">Preparing…</div></div>
+<div id="result" class="hidden" role="status"></div>
+<p class="small">The saved ZIP opens in the iPad <b>Files</b> app: simply tap it once to create a folder. The originals on your iPad are never modified.</p>
+<details><summary>Saving on a computer instead?</summary><p class="small">On a desktop browser that supports it, PhotoFlip can save both folders directly into a new folder you choose.</p><label class="choice"><input type="checkbox" id="saveFolder"> Save directly into a computer folder instead of ZIP</label></details>
+</section>
+<div class="bottom-help"><span>Need a little help?</span><button type="button" id="openHelpBottom">Read the simple guide ↑</button></div>
+<p class="foot">Private: all photos are processed on this device. No account, photo uploads, or paid tools.</p>
+</main>
+<div id="viewer" class="viewer hidden" role="dialog" aria-modal="true" aria-labelledby="viewerName">
+<div class="viewer-panel"><div class="viewer-top"><strong id="viewerName">Picture</strong><button type="button" id="closeViewer">✕ Close</button></div><div id="viewerPage" class="viewer-page"></div><div class="viewer-image"><canvas id="viewerCanvas" role="img" aria-label="Large picture preview"></canvas></div><div class="viewer-buttons"><button id="viewerLeft" type="button">↶ Turn Left</button><button id="viewerRight" type="button">↷ Turn Right</button><button id="viewerReset" type="button">Reset</button></div><p class="viewer-help">Keep turning until the writing and picture are upright.</p><div class="viewer-buttons"><button id="viewerPrev" type="button">← Previous Picture</button><button id="viewerNext" type="button">Next Picture →</button></div></div></div>
+<script>
+'use strict';
+(() => {
+const $=id=>document.getElementById(id);
+const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+const encoder=new TextEncoder();
+const state={entries:[],base:[],manual:new Map(),selected:new Set(),page:0,previewURLs:[],viewerURL:null,viewerIndex:-1,renderToken:0,viewerToken:0,isBusy:false,downloadURL:null,oddGroups:0,suffixGroups:0};
+const PER_PAGE=12, BACK_NAME=/(?:_b|_back)(?:\.[^.]+)?$/i;
+const IMG_EXT=/\.(jpe?g|png|webp|heic|heif|bmp|tiff?)$/i;
+const normalized=n=>(n%360+360)%360;
+const readPattern=()=>document.querySelector('input[name="pattern"]:checked').value;
+const readFirstSide=()=>document.querySelector('input[name="firstSide"]:checked').value;
+const stamp=()=>new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+const fmt=n=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
+const isImage=f=>IMG_EXT.test(f.name)||f.type.startsWith('image/');
+const groupKey=e=>e.path.includes('/')?e.path.slice(0,e.path.lastIndexOf('/')):'';
+const angle=i=>state.manual.get(i)??state.base[i]??0;
+function relativePath(f){const p=(f.webkitRelativePath||f.name).replaceAll('\\','/').split('/').filter(s=>s&&s!=='.'&&s!=='..').map(s=>s.replace(/[\x00-\x1f]/g,'_'));return (f.webkitRelativePath&&p.length>1?p.slice(1):p).join('/')||f.name;}
+function nameOrder(a,b){const parse=s=>{const m=s.match(/^(.*?)(_a|_b|_back)?(\.[^.]+)?$/i);return {stem:m[1],role:(m[2]||'').toLowerCase()};};const x=parse(a),y=parse(b),c=collator.compare(x.stem,y.stem);const rank=s=>s==='_a'?1:(s==='_b'||s==='_back'?2:0);return c||rank(x.role)-rank(y.role)||collator.compare(a,b);}
+function ensureUnique(entries){const seen=new Set();for(const e of entries){let path=e.path,n=2;while(seen.has(path.toLowerCase()))path=e.path.replace(/(\.[^.\/]+)?$/,ext=>'__'+n+++(ext||''));seen.add(path.toLowerCase());e.path=path;}}
+function clearURLs(){state.renderToken++;for(const url of state.previewURLs)URL.revokeObjectURL(url);state.previewURLs=[];}
+function invalidateExport(){if(state.downloadURL){URL.revokeObjectURL(state.downloadURL);state.downloadURL=null;}$('result').innerHTML='';$('result').classList.add('hidden');}
+function chooseFiles(list){if(state.isBusy)return;closeViewer();invalidateExport();clearURLs();const files=Array.from(list),candidates=files.filter(isImage);state.entries=candidates.map(file=>({file,path:relativePath(file)}));state.entries.sort((a,b)=>collator.compare(groupKey(a),groupKey(b))||nameOrder(a.file.name,b.file.name));ensureUnique(state.entries);state.manual.clear();state.selected.clear();state.page=0;
+$('selectionStatus').textContent=candidates.length?`✓ Found ${candidates.length} picture${candidates.length===1?'':'s'}${files.length-candidates.length?` (${files.length-candidates.length} non-picture files ignored)`:''}. You can review them below.`:'No readable picture files were found. Try choosing a different folder.';$('runBtn').disabled=!candidates.length;recompute();if(candidates.length)$('reviewSection').scrollIntoView({behavior:'smooth',block:'start'});}
+function recompute(){const groups=new Map();state.entries.forEach((e,i)=>{const key=groupKey(e);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i);});state.base=new Array(state.entries.length).fill(0);state.oddGroups=0;state.suffixGroups=0;const pattern=readPattern(),first=readFirstSide();for(const indices of groups.values()){const suffix=indices.some(i=>BACK_NAME.test(state.entries[i].file.name));const useSuffix=pattern==='suffix'||(pattern==='auto'&&suffix);if(useSuffix)state.suffixGroups++;if(!useSuffix&&pattern!=='none'&&indices.length%2)state.oddGroups++;
+indices.forEach((idx,pos)=>{state.base[idx]=pattern==='none'?0:useSuffix?(BACK_NAME.test(state.entries[idx].file.name)?180:0):((pos+(first==='back'?1:0))%2?180:0);});}
+updateStats();if(!state.entries.length){$('reviewArea').classList.add('hidden');$('stats').classList.add('hidden');$('warning').classList.add('hidden');return;}$('reviewArea').classList.remove('hidden');renderPage();}
+function updateStats(){const n=state.entries.length;if(!n)return;const changed=state.entries.reduce((s,e,i)=>s+(angle(i)!==0),0);$('stats').classList.remove('hidden');$('stats').innerHTML=`<div class="stat"><b>${n}</b><span>Total pictures</span></div><div class="stat"><b>${changed}</b><span>Will be rotated</span></div><div class="stat"><b>${state.manual.size}</b><span>Manually adjusted</span></div>`;
+const notes=[];if(state.oddGroups)notes.push(`${state.oddGroups} photo folder${state.oddGroups===1?' has':'s have'} an odd number of scans. Check that the front/back order is still correct.`);if(readPattern()==='auto'&&state.suffixGroups)notes.push('Found Epson back-side filenames, so those were used to identify backs.');if(readPattern()==='suffix'&&!state.base.some(Boolean))notes.push('No Epson _b or _back filenames were found. Try Automatic.');if(state.entries.some(e=>/\.tiff?$/i.test(e.file.name)))notes.push('TIFF previews may not work in Safari. If so, export those scans as JPEG first.');const bytes=state.entries.reduce((sum,e)=>sum+e.file.size,0);if(bytes>250*1024*1024)notes.push(`This batch is ${fmt(bytes)} before backups. On an iPad, smaller batches may work more reliably.`);$('warning').classList.toggle('hidden',!notes.length);$('warning').textContent=notes.join(' ');}
+function changeAngle(i,amount,absolute=false){if(i<0||i>=state.entries.length||state.isBusy)return;const next=normalized(absolute?amount:angle(i)+amount);if(next===state.base[i])state.manual.delete(i);else state.manual.set(i,next);invalidateExport();updateStats();renderPage();if(state.viewerIndex===i)renderViewer();}
+function paintRotated(canvas,img,degrees,maxW,maxH){const swap=normalized(degrees)%180!==0;const outW=swap?img.naturalHeight:img.naturalWidth,outH=swap?img.naturalWidth:img.naturalHeight;if(!outW||!outH)throw Error('Unable to read picture.');const scale=Math.min(maxW/outW,maxH/outH,1);const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));canvas.width=swap?h:w;canvas.height=swap?w:h;const ctx=canvas.getContext('2d');if(!ctx)throw Error('No image memory available.');const a=normalized(degrees);if(a===90){ctx.translate(canvas.width,0);ctx.rotate(Math.PI/2);}else if(a===180){ctx.translate(canvas.width,canvas.height);ctx.rotate(Math.PI);}else if(a===270){ctx.translate(0,canvas.height);ctx.rotate(-Math.PI/2);}ctx.drawImage(img,0,0,w,h);}
+function loadImage(url){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('This picture could not be displayed.'));img.src=url;});}
+function renderPage(){clearURLs();const start=state.page*PER_PAGE,n=state.entries.length,last=Math.min(start+PER_PAGE,n);const pageCount=Math.max(1,Math.ceil(n/PER_PAGE));$('pageLabel').textContent=`${state.page+1} / ${pageCount}`;$('rangeLabel').textContent=`Showing ${start+1}–${last} of ${n} pictures`;
+for(const id of ['prevPage','prevPageBottom'])$(id).disabled=state.page===0;for(const id of ['nextPage','nextPageBottom'])$(id).disabled=last>=n;const grid=$('grid');grid.innerHTML='';const token=state.renderToken;
+for(let i=start;i<last;i++){const e=state.entries[i],degrees=angle(i);const tile=document.createElement('div');tile.className='tile'+(state.selected.has(i)?' selected':'');const imageBtn=document.createElement('button');imageBtn.className='thumb';imageBtn.type='button';imageBtn.setAttribute('aria-label',`Enlarge picture ${i+1}: ${e.file.name}`);imageBtn.addEventListener('click',()=>openViewer(i));const canvas=document.createElement('canvas');canvas.width=200;canvas.height=130;imageBtn.append(canvas);
+const filename=document.createElement('div');filename.className='name';filename.textContent=`${i+1}. ${e.file.name}`;const info=document.createElement('div');info.className='file-status';info.textContent=degrees?`Turning ${degrees}° clockwise`:'Already upright / unchanged';
+const row=document.createElement('div');row.className='turn-row';const left=document.createElement('button');left.type='button';left.textContent='↶ Left';left.setAttribute('aria-label',`Turn ${e.file.name} left 90 degrees`);left.addEventListener('click',()=>changeAngle(i,-90));const right=document.createElement('button');right.type='button';right.textContent='↷ Right';right.setAttribute('aria-label',`Turn ${e.file.name} right 90 degrees`);right.addEventListener('click',()=>changeAngle(i,90));row.append(left,right);
+const pick=document.createElement('label');pick.className='pick';const box=document.createElement('input');box.type='checkbox';box.checked=state.selected.has(i);box.addEventListener('change',()=>{box.checked?state.selected.add(i):state.selected.delete(i);tile.classList.toggle('selected',box.checked);updateSelection();});pick.append(box,document.createTextNode(' Select'));
+tile.append(imageBtn,filename,info,row,pick);grid.append(tile);
+const url=URL.createObjectURL(e.file);state.previewURLs.push(url);loadImage(url).then(img=>{if(token!==state.renderToken||!tile.isConnected)return;paintRotated(canvas,img,degrees,260,170);}).catch(()=>{if(token!==state.renderToken||!tile.isConnected)return;const ctx=canvas.getContext('2d');ctx.font='14px sans-serif';ctx.fillStyle='#6a3340';ctx.fillText('Preview unavailable',8,30);});
+}updateSelection();}
+function updateSelection(){$('selectedCount').textContent=`${state.selected.size} picture${state.selected.size===1?'':'s'} selected`;const disable=!state.selected.size||state.isBusy;document.querySelectorAll('.bulk').forEach(b=>b.disabled=disable);$('resetSelected').disabled=disable;$('clearSelected').disabled=disable;}
+function openViewer(i){state.viewerIndex=i;$('viewer').classList.remove('hidden');document.body.style.overflow='hidden';renderViewer();}
+function closeViewer(){state.viewerToken++;if(state.viewerURL)URL.revokeObjectURL(state.viewerURL);state.viewerURL=null;state.viewerIndex=-1;$('viewer').classList.add('hidden');document.body.style.overflow='';}
+function renderViewer(){const i=state.viewerIndex;if(i<0)return;const e=state.entries[i];$('viewerName').textContent=e.file.name;$('viewerPage').textContent=`Picture ${i+1} of ${state.entries.length} · Preview after fixing (${angle(i)}°)`;$('viewerPrev').disabled=i===0;$('viewerNext').disabled=i===state.entries.length-1;
+const token=++state.viewerToken;if(state.viewerURL)URL.revokeObjectURL(state.viewerURL);const url=URL.createObjectURL(e.file);state.viewerURL=url;const canvas=$('viewerCanvas');loadImage(url).then(img=>{if(token!==state.viewerToken)return;paintRotated(canvas,img,angle(i),950,680);}).catch(()=>{if(token!==state.viewerToken)return;const ctx=canvas.getContext('2d');canvas.width=300;canvas.height=100;ctx.font='16px sans-serif';ctx.fillText('Preview unavailable',20,50);});}
+function goPage(d){const max=Math.ceil(state.entries.length/PER_PAGE)-1;const next=Math.max(0,Math.min(max,state.page+d));if(next!==state.page){state.page=next;renderPage();$('reviewSection').scrollIntoView({behavior:'smooth',block:'start'});}}
+function applyBulk(delta,isReset=false){if(state.isBusy||!state.selected.size)return;for(const i of state.selected){const a=isReset?0:angle(i)+delta;const next=normalized(a);if(next===state.base[i])state.manual.delete(i);else state.manual.set(i,next);}state.selected.clear();invalidateExport();updateStats();renderPage();}
+function makeCrcTable(){const table=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);table[n]=c>>>0;}return table;}
+const crcTable=makeCrcTable();const crcCache=new WeakMap();
+async function crcOf(blob){if(crcCache.has(blob))return crcCache.get(blob);let crc=0xffffffff;for(let offset=0;offset<blob.size;offset+=1024*1024){const bytes=new Uint8Array(await blob.slice(offset,offset+1024*1024).arrayBuffer());for(let i=0;i<bytes.length;i++)crc=crcTable[(crc^bytes[i])&255]^(crc>>>8);}const result=(crc^0xffffffff)>>>0;crcCache.set(blob,result);return result;}
+function dosDate(when){const date=new Date(when||Date.now());let y=Math.max(1980,Math.min(2107,date.getFullYear()));return {date:((y-1980)<<9)|((date.getMonth()+1)<<5)|date.getDate(),time:(date.getHours()<<11)|(date.getMinutes()<<5)|(date.getSeconds()>>1)};}
+class ZipBuilder{constructor(){this.parts=[];this.records=[];this.offset=0;}async add(path,blob,when){const name=encoder.encode(path),crc=await crcOf(blob),sz=blob.size;if(name.length>65535||sz>0xffffffff||this.offset+30+name.length+sz>0xffffffff)throw Error('The archive is too large. Please use a smaller photo folder.');const stamp=dosDate(when),hdr=new Uint8Array(30+name.length),d=new DataView(hdr.buffer);d.setUint32(0,0x04034b50,true);d.setUint16(4,20,true);d.setUint16(6,0x0800,true);d.setUint16(8,0,true);d.setUint16(10,stamp.time,true);d.setUint16(12,stamp.date,true);d.setUint32(14,crc,true);d.setUint32(18,sz,true);d.setUint32(22,sz,true);d.setUint16(26,name.length,true);hdr.set(name,30);this.records.push({name,crc,sz,stamp,offset:this.offset});this.parts.push(hdr,blob);this.offset+=hdr.length+sz;}finish(){if(this.records.length>65535)throw Error('Too many photos in one batch.');const cdirOffset=this.offset;let cdirSize=0;for(const r of this.records){const hdr=new Uint8Array(46+r.name.length),d=new DataView(hdr.buffer);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x0800,true);d.setUint16(10,0,true);d.setUint16(12,r.stamp.time,true);d.setUint16(14,r.stamp.date,true);d.setUint32(16,r.crc,true);d.setUint32(20,r.sz,true);d.setUint32(24,r.sz,true);d.setUint16(28,r.name.length,true);d.setUint32(42,r.offset,true);hdr.set(r.name,46);this.parts.push(hdr);cdirSize+=hdr.length;}if(cdirOffset+cdirSize>0xffffffff)throw Error('Archive is too large. Try a smaller batch.');const end=new Uint8Array(22),d=new DataView(end.buffer);d.setUint32(0,0x06054b50,true);d.setUint16(8,this.records.length,true);d.setUint16(10,this.records.length,true);d.setUint32(12,cdirSize,true);d.setUint32(16,cdirOffset,true);this.parts.push(end);return new Blob(this.parts,{type:'application/zip'});}}
+function newFileName(name,blob){const ext=name.match(/\.([^.]+)$/)?.[1]?.toLowerCase()||'';if(blob.type==='image/png')return name.replace(/\.[^.]+$/,'')+'.png';if(blob.type==='image/webp')return name.replace(/\.[^.]+$/,'')+'.webp';if(ext==='jpg'||ext==='jpeg')return name;return name.replace(/\.[^.]+$/,'')+'.jpg';}
+function pathWithName(path,name){const pos=path.lastIndexOf('/');return pos===-1?name:path.slice(0,pos+1)+name;}
+function reservePath(path,seen){let p=path,n=2;while(seen.has(p.toLowerCase()))p=path.replace(/(\.[^.\/]+)?$/,ext=>'__'+n+++(ext||''));seen.add(p.toLowerCase());return p;}
+async function rotateFull(file,degrees){let url=URL.createObjectURL(file);try{const img=await loadImage(url);const a=normalized(degrees),swap=a%180!==0,sourceW=img.naturalWidth,sourceH=img.naturalHeight;if(!sourceW||!sourceH)throw Error('Unreadable image dimensions');const canvas=document.createElement('canvas');canvas.width=swap?sourceH:sourceW;canvas.height=swap?sourceW:sourceH;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Not enough memory to rotate image');if(a===90){ctx.translate(canvas.width,0);ctx.rotate(Math.PI/2);}else if(a===180){ctx.translate(canvas.width,canvas.height);ctx.rotate(Math.PI);}else if(a===270){ctx.translate(0,canvas.height);ctx.rotate(-Math.PI/2);}ctx.drawImage(img,0,0,sourceW,sourceH);const ext=file.name.match(/\.([^.]+)$/)?.[1]?.toLowerCase()||'';const type=ext==='png'?'image/png':ext==='webp'?'image/webp':'image/jpeg';const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Could not save rotated image')),type,.98));canvas.width=0;canvas.height=0;return blob;}finally{URL.revokeObjectURL(url);}}
+async function writeFile(root,path,blob){const parts=path.split('/');let dir=root;for(const folder of parts.slice(0,-1))dir=await dir.getDirectoryHandle(folder,{create:true});const handle=await dir.getFileHandle(parts.at(-1),{create:true});const writable=await handle.createWritable();await writable.write(blob);await writable.close();}
+function readme(issues){const n=state.entries.length,turned=state.entries.filter((e,i)=>angle(i)!==0).length;const records=state.entries.map((e,i)=>`${e.path}\t${angle(i)} degrees`).join('\r\n');return new Blob([`PHOTOFLIP — SCANNED PHOTO CORRECTION\r\n\r\nCorrected_Photos = corrected pictures.\r\nOriginal_Backup = byte-for-byte copies of all input pictures.\r\n\r\nPictures: ${n}\r\nPictures turned: ${turned}\r\nOriginal source files have NOT been changed.\r\nImages rotated from JPEG were re-saved at high image quality; metadata can change.\r\n\r\n${issues.length?'COULD NOT ROTATE (kept original instead):\r\n'+issues.join('\r\n')+'\r\n\r\n':''}FILE ROTATIONS:\r\n${records}\r\n`],{type:'text/plain'});}
+function report(p,text){$('progressBar').value=p;$('progressLabel').textContent=text;}
+async function run(){if(state.isBusy||!state.entries.length)return;state.isBusy=true;closeViewer();invalidateExport();$('progressArea').classList.remove('hidden');$('runBtn').disabled=true;$('chooseFolder').disabled=true;$('chooseFiles').disabled=true;const direct=$('saveFolder').checked;let outdir=null,zip=null;const issues=[],seenOut=new Set();try{if(direct){if(!window.showDirectoryPicker)throw Error('Direct folder saving is not supported in this browser. Turn off the computer-folder option.');const folder=await window.showDirectoryPicker({mode:'readwrite'});outdir=await folder.getDirectoryHandle('PhotoFlip_'+stamp(),{create:true});}else zip=new ZipBuilder();const total=state.entries.length;for(let i=0;i<total;i++){const e=state.entries[i],a=angle(i);report(Math.round(i/total*96),`Saving picture ${i+1} of ${total}: ${e.file.name}`);await new Promise(resolve=>requestAnimationFrame(resolve));let result=e.file,outputPath=e.path;if(a){try{result=await rotateFull(e.file,a);outputPath=pathWithName(e.path,newFileName(e.file.name,result));}catch(err){issues.push(`${e.path}: ${err.message}`);result=e.file;outputPath=e.path;}}
+outputPath=reservePath(outputPath,seenOut);if(zip){await zip.add('Original_Backup/'+e.path,e.file,e.file.lastModified);await zip.add('Corrected_Photos/'+outputPath,result,e.file.lastModified);}else{await writeFile(outdir,'Original_Backup/'+e.path,e.file);await writeFile(outdir,'Corrected_Photos/'+outputPath,result);}}
+const info=readme(issues);const target=$('result');target.innerHTML='';if(zip){report(98,'Finishing your saved photos…');await zip.add('START_HERE.txt',info,Date.now());const data=zip.finish();const url=URL.createObjectURL(data);state.downloadURL=url;const msg=document.createElement('div');msg.className=issues.length?'warn':'done';msg.textContent=issues.length?`Finished, but ${issues.length} picture(s) could not be turned. Their originals were kept. Check START_HERE.txt.`:`All done! Your ${total} pictures and their original backups are ready.`;const anchor=document.createElement('a');anchor.href=url;anchor.download='PhotoFlip_Pictures_'+stamp()+'.zip';anchor.className='download wide';anchor.textContent='⬇ Save Pictures to iPad';const help=document.createElement('p');help.className='small';help.textContent=`Your file is ${fmt(data.size)}. In Files → Downloads, tap the ZIP once. Open Corrected_Photos to see the fixed pictures.`;target.append(msg,anchor,help);}else{await writeFile(outdir,'START_HERE.txt',info);const msg=document.createElement('div');msg.className=issues.length?'warn':'done';msg.textContent=issues.length?`Completed with ${issues.length} rotation issue(s). Check START_HERE.txt.`:'All done! Your new folder contains Corrected_Photos and Original_Backup.';target.append(msg);}target.classList.remove('hidden');report(100,'Finished — originals are safe.');target.scrollIntoView({behavior:'smooth',block:'nearest'});
+}catch(err){const msg=document.createElement('div');msg.className='warn';msg.textContent=(err?.name==='AbortError'?'Canceled; nothing was changed.':`Could not finish: ${err?.message||'Unknown error'}`)+' Your original scans were never modified.';$('result').innerHTML='';$('result').append(msg);$('result').classList.remove('hidden');report(0,'Stopped.');}finally{state.isBusy=false;$('runBtn').disabled=false;$('chooseFolder').disabled=false;$('chooseFiles').disabled=false;updateSelection();}}
+$('chooseFolder').addEventListener('click',()=>$('folderInput').click());$('chooseFiles').addEventListener('click',()=>$('fileInput').click());$('folderInput').addEventListener('change',e=>{if(e.target.files.length)chooseFiles(e.target.files);e.target.value='';});$('fileInput').addEventListener('change',e=>{if(e.target.files.length)chooseFiles(e.target.files);e.target.value='';});
+for(const id of ['prevPage','prevPageBottom'])$(id).addEventListener('click',()=>goPage(-1));for(const id of ['nextPage','nextPageBottom'])$(id).addEventListener('click',()=>goPage(1));
+document.querySelectorAll('input[name="pattern"],input[name="firstSide"]').forEach(input=>input.addEventListener('change',()=>{state.page=0;invalidateExport();recompute();}));
+$('selectPage').addEventListener('click',()=>{for(let i=state.page*PER_PAGE;i<Math.min(state.entries.length,(state.page+1)*PER_PAGE);i++)state.selected.add(i);renderPage();});$('clearSelected').addEventListener('click',()=>{state.selected.clear();renderPage();});document.querySelectorAll('button.bulk').forEach(b=>b.addEventListener('click',()=>applyBulk(Number(b.dataset.delta))));$('resetSelected').addEventListener('click',()=>applyBulk(0,true));
+$('closeViewer').addEventListener('click',closeViewer);$('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))closeViewer();});$('viewerLeft').addEventListener('click',()=>changeAngle(state.viewerIndex,-90));$('viewerRight').addEventListener('click',()=>changeAngle(state.viewerIndex,90));$('viewerReset').addEventListener('click',()=>changeAngle(state.viewerIndex,0,true));$('viewerPrev').addEventListener('click',()=>{if(state.viewerIndex>0){state.viewerIndex--;renderViewer();}});$('viewerNext').addEventListener('click',()=>{if(state.viewerIndex<state.entries.length-1){state.viewerIndex++;renderViewer();}});window.addEventListener('keydown',e=>{if($('viewer').classList.contains('hidden'))return;if(e.key==='Escape')closeViewer();});
+$('openHelpBottom').addEventListener('click',()=>{const g=$('helpGuide');g.open=true;g.scrollIntoView({behavior:'smooth',block:'start'});});$('runBtn').addEventListener('click',run);if(!window.showDirectoryPicker){$('saveFolder').disabled=true;$('saveFolder').parentElement.title='Not available on this device';}
+window.addEventListener('beforeunload',()=>{clearURLs();if(state.viewerURL)URL.revokeObjectURL(state.viewerURL);if(state.downloadURL)URL.revokeObjectURL(state.downloadURL);});
+})();
+</script></body></html>
