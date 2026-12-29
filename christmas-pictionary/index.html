@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Pictionary</title>
+<meta name="claude:search" content="A Christmas party drawing and guessing game for phones, like Pictionary. The host starts a game and shows a QR code; players pick a team, take turns drawing hidden holiday words, and guess from their team's live drawing. Red and gold design.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#a8152c;--deep:#7d0c1e;--gold:#ffcf5c;--paper:#fffaf0;--ink:#33090f;--fir:#0e4d39}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--red);color:#fff;font:500 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:auto;padding:16px 16px 32px;text-align:center}
+h1{font:400 46px/1.05 Lobster,cursive;margin:12px 0}
+h2{font:400 32px/1.1 Lobster,cursive;margin:12px 0}
+button,input{font:800 17px Nunito,system-ui,sans-serif;min-height:48px;border-radius:12px;border:0;padding:8px 16px}
+button{background:var(--deep);color:#fff;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--gold);color:var(--ink)}button.yes{background:var(--fir)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input{background:var(--paper);color:var(--ink);text-align:center;text-transform:uppercase;width:100%}
+.row{display:flex;gap:10px;margin:12px 0}.row>*{flex:1}
+.wide{width:100%;margin:6px 0}
+nav{display:flex;gap:6px}nav button{flex:1;padding:8px 4px}nav [aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.peek{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas{width:100%;aspect-ratio:1;background:var(--paper);border-radius:14px;display:block;margin:10px 0;touch-action:none}
+#cols{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#cols button{width:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid var(--red)}#cols [aria-pressed=true]{border-color:#fff}
+#qr{background:#fff;border-radius:14px;padding:12px;width:min(100%,320px);margin:12px auto}#qr svg{display:block;width:100%}
+.code{font-size:38px;font-weight:800;letter-spacing:.14em}
+#err{min-height:1.4em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#help{background:var(--deep);border-radius:14px;padding:4px 16px;margin:14px 0;text-align:left}summary{font-weight:800;min-height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer}summary::-webkit-details-marker{display:none}h3{font:400 24px/1.1 Lobster,cursive;margin:14px 0 4px}#help ol,#help ul{margin:0 0 12px;padding-left:22px}#help li{margin:5px 0}
+.team{background:var(--deep);border-radius:14px;padding:12px 14px;margin:10px 0;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.team b{font:400 25px/1.1 Lobster,cursive}.team i{font:800 34px/1 Nunito,sans-serif;color:var(--gold)}.team span{grid-column:1/-1;overflow-wrap:anywhere}.team button{grid-column:1/-1;margin-top:6px}
+.team.me{outline:3px solid var(--gold)}select{font:800 17px Nunito,system-ui,sans-serif;min-height:48px;border-radius:12px;border:0;padding:8px;background:var(--paper);color:var(--ink);width:100%}
+label{display:block;text-align:left;font-weight:800}#name{text-transform:none}#now{font-size:27px;margin:12px 0 8px;overflow-wrap:anywhere}#mini{min-height:60px;font-size:21px}
+</style></head><body><main>
+<section id="start">
+<h1>Christmas Pictionary</h1>
+<svg viewBox="0 0 400 250" role="img" aria-label="A snowman beside a Christmas tree"><path d="M0 205Q200 165 400 205V250H0Z" fill="#fffaf0"/><path d="M270 25l55 70h-28l42 55h-32l45 55H188l45-55h-32l42-55h-28z" fill="#0e4d39"/><path d="M270 5l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ffcf5c"/><g fill="#ffcf5c"><circle cx="262" cy="80" r="7"/><circle cx="300" cy="135" r="7"/><circle cx="225" cy="185" r="7"/></g><g fill="#e8455c"><circle cx="285" cy="105" r="7"/><circle cx="240" cy="140" r="7"/><circle cx="310" cy="185" r="7"/><circle cx="270" cy="170" r="7"/></g><circle cx="105" cy="180" r="45" fill="#fffaf0" stroke="#d9c9b5" stroke-width="2"/><circle cx="105" cy="112" r="31" fill="#fffaf0" stroke="#d9c9b5" stroke-width="2"/><path d="M70 88h70v-9H124V42H86v37H70z" fill="#33090f"/><path d="M86 66h38v12H86z" fill="#ffcf5c"/><circle cx="95" cy="106" r="4"/><circle cx="115" cy="106" r="4"/><path d="M105 113l28 6-28 5z" fill="#ef7d22"/><path d="M78 138q27 14 54 0v12q-27 12-54 0z" fill="#0e4d39"/></svg>
+<div class="row"><select id="nt" aria-label="Number of teams"><option>1 team<option selected>2 teams<option>3 teams<option>4 teams<option>5 teams<option>6 teams</select><button class="go" id="host">Host a game</button></div>
+<button class="wide" id="resume" hidden></button>
+<form class="row" id="join"><input id="code" maxlength="5" autocomplete="off" aria-label="Game code" placeholder="Game code"><button>Join</button></form>
+<p id="err" role="status"></p>
+<details id="help"><summary>How to set up and play</summary>
+<h3>Host</h3><ol><li>Choose how many teams, then tap Host a game.</li><li>Let everyone scan the QR code on the Invite tab, or read out the 5-character code.</li><li>To play too, open Teams, type your name and join one.</li><li>Keep this page open and your phone awake. It runs the game for everyone.</li></ol>
+<h3>Players</h3><ol><li>Scan the QR code, or type the code on this page and tap Join.</li><li>Type your name and tap a team. You need at least two people per team.</li></ol>
+<h3>Playing</h3><ul><li>Every team plays at the same time with its own words.</li><li>If it says Your turn to draw, hold the gold button to see your word. Let go to hide it.</li><li>Draw. No letters, numbers or talking. Teammates see it live and guess out loud.</li><li>Guessed it? The drawer taps Complete for a point, and the next teammate draws.</li><li>Stuck? Next word skips it, and the same person keeps drawing.</li></ul>
+<h3>If something goes wrong</h3><ul><li>Can’t find the game: check that the host’s page is open, then reload yours.</li><li>Won’t connect: put every phone on the same Wi-Fi and turn off any VPN.</li><li>Closed the page: open it again and tap Resume game. Your team and score are kept.</li></ul>
+</details>
+</section>
+<section id="game" hidden>
+<nav><button data-v="play">Play</button><button data-v="teams">Teams</button><button data-v="invite">Invite</button></nav>
+<p id="net" role="status" hidden></p>
+<div id="play">
+<h2 id="now"></h2>
+<button class="wide go peek" id="mini"></button>
+<canvas id="cv" width="1000" height="1000" aria-label="Your team's drawing"></canvas>
+<div id="tools"><div id="cols"></div>
+<div class="row"><button id="undo">Undo</button><button id="clear">Clear</button></div>
+<div class="row"><button class="go" id="next">Next word</button><button class="yes" id="done">Complete</button></div></div>
+</div>
+<div id="teams" hidden>
+<h2>Teams</h2><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="off">
+<p id="terr" role="status"></p><div id="list"></div>
+</div>
+<div id="invite" hidden>
+<h2>Scan to join</h2><div id="qr"></div><div class="code" id="big"></div>
+<p id="keep">Keep this phone awake with this page open. It runs the game.</p>
+<div id="helpslot"></div>
+<button class="wide" id="leave">Leave game</button>
+</div>
+</section>
+</main>
+<script>/* QR generator: qrcode-terminal vendor/QRCode (MIT, Kazuhiko Arase) */const [QRCode,QRLevel]=(()=>{const M={"QRErrorCorrectLevel":function(module,exports,require){module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+},
+"QRPolynomial":function(module,exports,require){var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+},
+"QRMaskPattern":function(module,exports,require){module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+},
+"QRMode":function(module,exports,require){module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+},
+"QRUtil":function(module,exports,require){var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+},
+"QRMath":function(module,exports,require){var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+},
+"QR8bitByte":function(module,exports,require){var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+},
+"index":function(module,exports,require){//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+},
+"QRBitBuffer":function(module,exports,require){function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+},
+"QRRSBlock":function(module,exports,require){var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+},
+},C={},R=n=>{n=n.replace('./','').replace('.js','');if(!C[n]){C[n]={exports:{}};M[n](C[n],C[n].exports,R)}return C[n].exports};return[R('index'),R('QRErrorCorrectLevel')]})();</script>
+<script>
+{
+const WORDS=["Santa Claus", "Mrs. Claus", "Elf", "Reindeer", "Rudolph", "Sleigh", "Snowman", "Snowflake", "Christmas tree", "Tree topper star", "Angel", "Ornament", "Tinsel", "Garland", "Wreath", "Mistletoe", "Holly", "Poinsettia", "Candy cane", "Gingerbread man", "Gingerbread house", "Stocking", "Chimney", "Fireplace", "Yule log", "Present", "Gift bow", "Wrapping paper", "Scotch tape", "Gift tag", "Gift bag", "Gift card", "Jingle bells", "Sleigh bells", "Church bell", "Handbell", "Nutcracker", "Toy soldier", "Teddy bear", "Rocking horse", "Train set", "Dollhouse", "Jack-in-the-box", "Spinning top", "Yo-yo", "Toy drum", "Sled", "Toboggan", "Ice skates", "Skis", "Snowboard", "Snowball", "Snowball fight", "Snow angel", "Snow fort", "Igloo", "Icicle", "Snow globe", "Snow shovel", "Snowplow", "Snowmobile", "Blizzard", "Frost", "Frozen pond", "Avalanche", "Mittens", "Scarf", "Earmuffs", "Beanie", "Snow boots", "Winter coat", "Ugly sweater", "Matching pajamas", "Slippers", "Blanket", "Hot chocolate", "Marshmallow", "Eggnog", "Apple cider", "Peppermint", "Peppermint bark", "Candy cane tea", "Fruitcake", "Sugar cookies", "Cookie cutter", "Rolling pin", "Icing", "Sprinkles", "Milk and cookies", "Cookie jar", "Pumpkin pie", "Pecan pie", "Apple pie", "Turkey dinner", "Christmas ham", "Roast goose", "Stuffing", "Mashed potatoes", "Gravy boat", "Cranberry sauce", "Brussels sprouts", "Dinner rolls", "Roasted chestnuts", "Chestnut", "Walnut", "Cinnamon stick", "Orange with cloves", "Popcorn string", "Cheese board", "Chocolate coins", "Chocolate fountain", "Truffles", "Fudge", "Panettone", "Christmas pudding", "Mince pie", "Tamales", "Figgy pudding", "Candy dish", "Gumdrop", "Licorice", "Lollipop", "Advent calendar", "Advent wreath", "Candle", "Menorah candle glow", "Lantern", "String lights", "Tangled lights", "Burnt-out bulb", "Extension cord", "Inflatable Santa", "Light-up reindeer", "House covered in lights", "Christmas lights on a roof", "Ladder", "Tree stand", "Tree skirt", "Tree farm", "Cutting down a tree", "Tree on a car roof", "Tree lot", "Pine cone", "Pine needles", "Evergreen", "Fallen tree", "Cat in the Christmas tree", "Dog wearing antlers", "Star of Bethlehem", "Nativity scene", "Manger", "Baby Jesus", "Mary and Joseph", "Three Wise Men", "Shepherd", "Camel", "Donkey", "Sheep", "Stable", "Gold", "Frankincense", "Myrrh", "Bethlehem", "Church", "Choir", "Carolers", "Hymn book", "Organ", "Harp", "Trumpet", "Halo", "Angel wings", "Midnight Mass", "Prayer", "North Pole", "Santa's workshop", "Toy factory", "Elf on a ladder", "Naughty list", "Nice list", "Letter to Santa", "Santa's sack", "Santa's hat", "Santa's beard", "Santa's belt", "Santa's boots", "Santa's lap", "Mall Santa", "Santa stuck in a chimney", "Santa checking his list", "Reindeer on the roof", "Red nose", "Antlers", "Hoof prints", "Flying sleigh", "Carrot for the reindeer", "Polar bear", "Penguin", "Arctic fox", "Snowy owl", "Seal", "Walrus", "Moose", "Cardinal bird", "Turtle dove", "Partridge", "Pear tree", "Partridge in a pear tree", "Two turtle doves", "Three French hens", "Four calling birds", "Five golden rings", "Six geese a-laying", "Seven swans a-swimming", "Eight maids a-milking", "Nine ladies dancing", "Ten lords a-leaping", "Eleven pipers piping", "Twelve drummers drumming", "Frosty the Snowman", "Ebenezer Scrooge", "Tiny Tim", "Ghost of Christmas Past", "Ghost of Christmas Present", "Ghost of Christmas Yet to Come", "Bah humbug", "Jack Frost", "Krampus", "Saint Nicholas", "Sugar Plum Fairy", "Mouse King", "Clara and the nutcracker", "Abominable Snowman", "Yeti", "Little drummer boy", "Silent night", "White Christmas", "Blue Christmas", "Jingle Bell Rock", "Deck the halls", "Joy to the world", "Winter wonderland", "Let it snow", "Silver bells", "Rocking around the Christmas tree", "Grandma and a reindeer", "All I want for Christmas is two front teeth", "Home Alone", "Elf movie", "The Polar Express", "Die Hard", "It's a Wonderful Life", "A Christmas Carol", "A Christmas Story", "Leg lamp", "Tongue stuck to a flagpole", "Pink bunny suit", "The Nightmare Before Christmas", "Miracle on 34th Street", "Holiday romance movie", "Christmas movie marathon", "Christmas Eve", "Christmas morning", "Christmas Day", "Boxing Day", "Black Friday", "Cyber Monday", "New Year's Eve", "December", "Calendar", "Countdown", "Winter solstice", "Office party", "Secret Santa", "White elephant gift", "Gift exchange", "Regifting", "Return line", "Receipt", "Shopping cart", "Shopping mall", "Crowded store", "Parking lot", "Credit card", "Piggy bank", "Delivery truck", "Package on a porch", "Porch pirate", "Mailbox", "Mail carrier", "Stamp", "Envelope", "Christmas card", "Family photo", "Selfie with Santa", "Christmas newsletter", "Holiday stamp", "Airport", "Suitcase", "Delayed flight", "Road trip", "Traffic jam", "Over the river and through the woods", "Grandma's house", "Grandma", "Grandpa asleep in a chair", "Drunk uncle", "Mother-in-law", "Kissing under the mistletoe", "Cousins", "Kids' table", "Baby's first Christmas", "Christmas baby", "Family feud", "Board game", "Jigsaw puzzle", "Card game", "Charades", "Karaoke", "Christmas crackers", "Paper crown", "Bad joke", "Nap", "Food coma", "Leftovers", "Turkey sandwich", "Loose pants", "Stomachache", "Dirty dishes", "Burnt cookies", "Smoke alarm", "Burnt turkey", "Oven mitt", "Apron", "Whisk", "Mixing bowl", "Flour everywhere", "Baking tray", "Oven", "Wishbone", "Carving knife", "Tablecloth", "Napkin ring", "Candlestick", "Champagne", "Toasting glasses", "Mulled wine", "Punch bowl", "Hot toddy", "Peppermint latte", "Coffee mug", "Thermos", "New bike", "Scooter", "Skateboard", "Roller skates", "Video game console", "Doll", "Action figure", "Remote control car", "Drone", "Kite", "Building blocks", "Puppy with a bow", "Kitten in a box", "Toy robot", "Stuffed penguin", "Puppet", "Play kitchen", "Art set", "Crayons", "Book", "Socks", "Underwear as a gift", "Necktie", "Perfume", "Necklace", "Diamond ring", "Marriage proposal", "Wristwatch", "Wallet", "Scented candle", "Bath bombs", "Lump of coal", "Batteries", "Batteries not included", "Assembly required", "Instruction manual", "Screwdriver", "Midnight toy assembly", "Shaking a present", "Peeking at presents", "Hiding presents", "Unwrapping gifts", "Pile of wrapping paper", "Trash bag", "Cardboard box", "Kid in a cardboard box", "Scissors", "Ribbon", "Curling ribbon", "Paper cut", "Badly wrapped gift", "Tiny gift in a giant box", "Giant bow on a car", "Stocking stuffer", "Hole in a stocking", "Stockings hung by the chimney", "Dog eating cookies", "Cat knocking off an ornament", "Broken ornament", "Handmade ornament", "Popsicle stick ornament", "Paper snowflake", "Paper chain", "Glitter", "Hot glue gun", "Knitting needles", "Ball of yarn", "Crochet hat", "Sewing machine", "Candy cane stripes", "Candy cane forest", "Candy cane fishing rod", "Carrot nose", "Coal eyes", "Top hat", "Corncob pipe", "Stick arms", "Melting snowman", "Upside-down snowman", "Snowman family", "Snow dog", "Yellow snow", "Snow day", "School closed", "Slippery sidewalk", "Slipping on ice", "Black ice", "Ice scraper", "Frozen windshield", "Stuck in the snow", "Snow tires", "Car heater", "Jumper cables", "Power outage", "Flashlight", "Firewood", "Axe", "Log cabin", "Bonfire", "S'mores", "Hot tub in the snow", "Sauna", "Ski lift", "Ski goggles", "Ski lodge", "Ski jump", "Skiing into a tree", "Chairlift", "Gondola", "Mountain", "Pine forest", "Ice fishing", "Ice hockey", "Hockey puck", "Hockey stick", "Zamboni", "Figure skater", "Curling", "Bobsled", "Luge", "Dog sled", "Husky", "Saint Bernard", "Horse-drawn carriage", "Horse", "Snowshoes", "Snowsuit", "Kid too bundled to move", "Lost mitten", "Fogged-up glasses", "Runny nose", "Sneeze", "Tissue box", "Cough drops", "Chicken soup", "Thermometer", "Chapped lips", "Lip balm", "Goosebumps", "Chattering teeth", "Hand warmers", "Heated blanket", "Static electricity", "Hat hair", "Northern lights", "Full moon", "Shooting star", "Night sky", "Sunrise", "Footprints in the snow", "Reindeer tracks", "Bird feeder", "Squirrel", "Rabbit in the snow", "Fox", "Deer", "Wolf howling", "Hibernating bear", "Town square", "Christmas market", "Christmas parade", "Parade float", "Marching band", "Ferris wheel", "Tree lighting ceremony", "Rockefeller tree", "Ice rink", "Department store window", "Doorman", "Doorbell", "Front door", "Welcome mat", "Window candle", "Rooftop", "Weather vane", "Smoke from a chimney", "Model village", "Toy train around the tree", "Railroad crossing", "Conductor", "Steam train", "Ticket", "Salvation Army kettle", "Donation box", "Food drive", "Volunteer", "Soup kitchen", "Hug", "Peace on Earth", "Dove", "Olive branch", "Heart", "Love", "Joy", "Hope", "Peace", "Faith", "Family", "Friendship", "Giving", "Wish", "Dream", "Magic", "Miracle", "Surprise", "Nostalgia", "Patience", "Cheer", "Laughter", "Ho ho ho", "Rosy cheeks", "Belly laugh", "Twinkling", "Sugar rush", "Sugarplums dancing", "Sleeping children", "Kid waiting on the stairs", "Kids waking up parents", "Alarm clock", "5 a.m. wake-up", "Santa key", "Santa tracker", "Security camera catches Santa", "Milk mustache", "Half-eaten cookie", "Thank-you note", "Resolution", "Gym membership", "Taking down the tree", "Storage bin", "Attic", "Tree on the curb", "Vacuuming pine needles", "Lights still up in July", "Christmas in July", "Santa on the beach", "Palm tree with lights", "Surfing Santa", "Santa in sunglasses", "Santa's vacation", "Santa's sunburn", "Christmas cactus", "Christmas pickle", "Christmas spider", "Elf on the Shelf", "Elf hat", "Elf shoes", "Elf ears", "Elf union strike", "Reindeer food", "Reindeer barn", "Dasher", "Dancer", "Prancer", "Vixen", "Comet", "Cupid", "Donner", "Blitzen", "Cookie decorating contest", "Gingerbread village", "Gingerbread house collapsing", "Snowball in the face", "Cookie dough", "Licking the spoon", "Hot cocoa bar", "Whipped cream", "Candy cane in a mug", "Gingerbread latte", "Christmas playlist", "Record player", "Radio", "Piano", "Guitar", "Violin", "Saxophone", "Triangle", "Tambourine", "Kazoo", "Ballet dancer", "Ballet slippers", "School play", "Kid dressed as a sheep", "Bathrobe shepherd", "Stage fright", "Curtain", "Spotlight", "Sleigh crash", "Reindeer traffic jam", "Sleigh parking ticket", "Santa's GPS", "Santa's reading glasses", "Santa's cookie belly", "Santa's shaving accident", "Santa doing laundry", "Santa on a diet", "Santa surfing", "Santa skateboarding", "Santa fishing", "Santa playing guitar", "Santa lifting weights", "Santa taking a bath", "Santa riding a bike", "Santa eating spaghetti", "Santa doing yoga", "Santa singing karaoke", "Santa playing basketball", "Santa taking a selfie", "Santa driving a race car", "Santa jumping on a trampoline", "Santa painting a picture", "Santa walking a dog", "Santa flying a kite", "Santa playing golf", "Santa juggling ornaments", "Santa in a hot air balloon", "Santa skydiving", "Santa brushing teeth", "Santa ice skating", "Santa riding a roller coaster", "Santa playing drums", "Santa getting a haircut", "Santa dancing ballet", "Santa bowling", "Santa roasting marshmallows", "Santa sleeping in a hammock", "Santa on a treadmill", "Santa as a superhero", "Mrs. Claus surfing", "Mrs. Claus skateboarding", "Mrs. Claus fishing", "Mrs. Claus playing guitar", "Mrs. Claus lifting weights", "Mrs. Claus taking a bath", "Mrs. Claus riding a bike", "Mrs. Claus eating spaghetti", "Mrs. Claus doing yoga", "Mrs. Claus singing karaoke", "Mrs. Claus playing basketball", "Mrs. Claus taking a selfie", "Mrs. Claus driving a race car", "Mrs. Claus jumping on a trampoline", "Mrs. Claus painting a picture", "Mrs. Claus walking a dog", "Mrs. Claus flying a kite", "Mrs. Claus playing golf", "Mrs. Claus juggling ornaments", "Mrs. Claus in a hot air balloon", "Mrs. Claus skydiving", "Mrs. Claus brushing teeth", "Mrs. Claus ice skating", "Mrs. Claus riding a roller coaster", "Mrs. Claus playing drums", "Mrs. Claus getting a haircut", "Mrs. Claus dancing ballet", "Mrs. Claus bowling", "Mrs. Claus roasting marshmallows", "Mrs. Claus sleeping in a hammock", "Mrs. Claus on a treadmill", "Mrs. Claus as a superhero", "Elf surfing", "Elf skateboarding", "Elf fishing", "Elf playing guitar", "Elf lifting weights", "Elf taking a bath", "Elf riding a bike", "Elf eating spaghetti", "Elf doing yoga", "Elf singing karaoke", "Elf playing basketball", "Elf taking a selfie", "Elf driving a race car", "Elf jumping on a trampoline", "Elf painting a picture", "Elf walking a dog", "Elf flying a kite", "Elf playing golf", "Elf juggling ornaments", "Elf in a hot air balloon", "Elf skydiving", "Elf brushing teeth", "Elf ice skating", "Elf riding a roller coaster", "Elf playing drums", "Elf getting a haircut", "Elf dancing ballet", "Elf bowling", "Elf roasting marshmallows", "Elf sleeping in a hammock", "Elf on a treadmill", "Elf as a superhero", "Reindeer surfing", "Reindeer skateboarding", "Reindeer fishing", "Reindeer playing guitar", "Reindeer lifting weights", "Reindeer taking a bath", "Reindeer riding a bike", "Reindeer eating spaghetti", "Reindeer doing yoga", "Reindeer singing karaoke", "Reindeer playing basketball", "Reindeer taking a selfie", "Reindeer driving a race car", "Reindeer jumping on a trampoline", "Reindeer painting a picture", "Reindeer walking a dog", "Reindeer flying a kite", "Reindeer playing golf", "Reindeer juggling ornaments", "Reindeer in a hot air balloon", "Reindeer skydiving", "Reindeer brushing teeth", "Reindeer ice skating", "Reindeer riding a roller coaster", "Reindeer playing drums", "Reindeer getting a haircut", "Reindeer dancing ballet", "Reindeer bowling", "Reindeer roasting marshmallows", "Reindeer sleeping in a hammock", "Reindeer on a treadmill", "Reindeer as a superhero", "Snowman surfing", "Snowman skateboarding", "Snowman fishing", "Snowman playing guitar", "Snowman lifting weights", "Snowman taking a bath", "Snowman riding a bike", "Snowman eating spaghetti", "Snowman doing yoga", "Snowman singing karaoke", "Snowman playing basketball", "Snowman taking a selfie", "Snowman driving a race car", "Snowman jumping on a trampoline", "Snowman painting a picture", "Snowman walking a dog", "Snowman flying a kite", "Snowman playing golf", "Snowman juggling ornaments", "Snowman in a hot air balloon", "Snowman skydiving", "Snowman brushing teeth", "Snowman ice skating", "Snowman riding a roller coaster", "Snowman playing drums", "Snowman getting a haircut", "Snowman dancing ballet", "Snowman bowling", "Snowman roasting marshmallows", "Snowman sleeping in a hammock", "Snowman on a treadmill", "Snowman as a superhero", "Gingerbread man surfing", "Gingerbread man skateboarding", "Gingerbread man fishing", "Gingerbread man playing guitar", "Gingerbread man lifting weights", "Gingerbread man taking a bath", "Gingerbread man riding a bike", "Gingerbread man eating spaghetti", "Gingerbread man doing yoga", "Gingerbread man singing karaoke", "Gingerbread man playing basketball", "Gingerbread man taking a selfie", "Gingerbread man driving a race car", "Gingerbread man jumping on a trampoline", "Gingerbread man painting a picture", "Gingerbread man walking a dog", "Gingerbread man flying a kite", "Gingerbread man playing golf", "Gingerbread man juggling ornaments", "Gingerbread man in a hot air balloon", "Gingerbread man skydiving", "Gingerbread man brushing teeth", "Gingerbread man ice skating", "Gingerbread man riding a roller coaster", "Gingerbread man playing drums", "Gingerbread man getting a haircut", "Gingerbread man dancing ballet", "Gingerbread man bowling", "Gingerbread man roasting marshmallows", "Gingerbread man sleeping in a hammock", "Gingerbread man on a treadmill", "Gingerbread man as a superhero", "Penguin surfing", "Penguin skateboarding", "Penguin fishing", "Penguin playing guitar", "Penguin lifting weights", "Penguin taking a bath", "Penguin riding a bike", "Penguin eating spaghetti", "Penguin doing yoga", "Penguin singing karaoke", "Penguin playing basketball", "Penguin taking a selfie", "Penguin driving a race car", "Penguin jumping on a trampoline", "Penguin painting a picture", "Penguin walking a dog", "Penguin flying a kite", "Penguin playing golf", "Penguin juggling ornaments", "Penguin in a hot air balloon", "Penguin skydiving", "Penguin brushing teeth", "Penguin ice skating", "Penguin riding a roller coaster", "Penguin playing drums", "Penguin getting a haircut", "Penguin dancing ballet", "Penguin bowling", "Penguin roasting marshmallows", "Penguin sleeping in a hammock", "Penguin on a treadmill", "Penguin as a superhero", "Polar bear surfing", "Polar bear skateboarding", "Polar bear fishing", "Polar bear playing guitar", "Polar bear lifting weights", "Polar bear taking a bath", "Polar bear riding a bike", "Polar bear eating spaghetti", "Polar bear doing yoga", "Polar bear singing karaoke", "Polar bear playing basketball", "Polar bear taking a selfie", "Polar bear driving a race car", "Polar bear jumping on a trampoline", "Polar bear painting a picture", "Polar bear walking a dog", "Polar bear flying a kite", "Polar bear playing golf", "Polar bear juggling ornaments", "Polar bear in a hot air balloon", "Polar bear skydiving", "Polar bear brushing teeth", "Polar bear ice skating", "Polar bear riding a roller coaster", "Polar bear playing drums", "Polar bear getting a haircut", "Polar bear dancing ballet", "Polar bear bowling", "Polar bear roasting marshmallows", "Polar bear sleeping in a hammock", "Polar bear on a treadmill", "Polar bear as a superhero", "Nutcracker surfing", "Nutcracker skateboarding", "Nutcracker fishing", "Nutcracker playing guitar", "Nutcracker lifting weights", "Nutcracker taking a bath", "Nutcracker riding a bike", "Nutcracker eating spaghetti", "Nutcracker doing yoga", "Nutcracker singing karaoke", "Nutcracker playing basketball", "Nutcracker taking a selfie", "Nutcracker driving a race car", "Nutcracker jumping on a trampoline", "Nutcracker painting a picture", "Nutcracker walking a dog", "Nutcracker flying a kite", "Nutcracker playing golf", "Nutcracker juggling ornaments", "Nutcracker in a hot air balloon", "Nutcracker skydiving", "Nutcracker brushing teeth", "Nutcracker ice skating", "Nutcracker riding a roller coaster", "Nutcracker playing drums", "Nutcracker getting a haircut", "Nutcracker dancing ballet", "Nutcracker bowling", "Nutcracker roasting marshmallows", "Nutcracker sleeping in a hammock", "Nutcracker on a treadmill", "Nutcracker as a superhero", "Angel surfing", "Angel skateboarding", "Angel fishing", "Angel playing guitar", "Angel lifting weights", "Angel taking a bath", "Angel riding a bike", "Angel eating spaghetti", "Angel doing yoga", "Angel singing karaoke", "Angel playing basketball", "Angel taking a selfie", "Angel driving a race car", "Angel jumping on a trampoline", "Angel painting a picture", "Angel walking a dog", "Angel flying a kite", "Angel playing golf", "Angel juggling ornaments", "Angel in a hot air balloon", "Angel skydiving", "Angel brushing teeth", "Angel ice skating", "Angel riding a roller coaster", "Angel playing drums", "Angel getting a haircut", "Angel dancing ballet", "Angel bowling", "Angel roasting marshmallows", "Angel sleeping in a hammock", "Angel on a treadmill", "Angel as a superhero", "Grandma surfing", "Grandma skateboarding", "Grandma fishing", "Grandma playing guitar", "Grandma lifting weights", "Grandma taking a bath", "Grandma riding a bike", "Grandma eating spaghetti", "Grandma doing yoga", "Grandma singing karaoke", "Grandma playing basketball", "Grandma taking a selfie", "Grandma driving a race car", "Grandma jumping on a trampoline", "Grandma painting a picture", "Grandma walking a dog", "Grandma flying a kite", "Grandma playing golf", "Grandma juggling ornaments", "Grandma in a hot air balloon", "Grandma skydiving", "Grandma brushing teeth", "Grandma ice skating", "Grandma riding a roller coaster", "Grandma playing drums", "Grandma getting a haircut", "Grandma dancing ballet", "Grandma bowling", "Grandma roasting marshmallows", "Grandma sleeping in a hammock", "Grandma on a treadmill", "Grandma as a superhero", "Grandpa surfing", "Grandpa skateboarding", "Grandpa fishing", "Grandpa playing guitar", "Grandpa lifting weights", "Grandpa taking a bath", "Grandpa riding a bike", "Grandpa eating spaghetti", "Grandpa doing yoga", "Grandpa singing karaoke", "Grandpa playing basketball", "Grandpa taking a selfie", "Grandpa driving a race car", "Grandpa jumping on a trampoline", "Grandpa painting a picture", "Grandpa walking a dog", "Grandpa flying a kite", "Grandpa playing golf", "Grandpa juggling ornaments", "Grandpa in a hot air balloon", "Grandpa skydiving", "Grandpa brushing teeth", "Grandpa ice skating", "Grandpa riding a roller coaster", "Grandpa playing drums", "Grandpa getting a haircut", "Grandpa dancing ballet", "Grandpa bowling", "Grandpa roasting marshmallows", "Grandpa sleeping in a hammock", "Grandpa on a treadmill", "Grandpa as a superhero", "Yeti surfing", "Yeti skateboarding", "Yeti fishing", "Yeti playing guitar", "Yeti lifting weights", "Yeti taking a bath", "Yeti riding a bike", "Yeti eating spaghetti", "Yeti doing yoga", "Yeti singing karaoke", "Yeti playing basketball", "Yeti taking a selfie", "Yeti driving a race car", "Yeti jumping on a trampoline", "Yeti painting a picture", "Yeti walking a dog", "Yeti flying a kite", "Yeti playing golf", "Yeti juggling ornaments", "Yeti in a hot air balloon", "Yeti skydiving", "Yeti brushing teeth", "Yeti ice skating", "Yeti riding a roller coaster", "Yeti playing drums", "Yeti getting a haircut", "Yeti dancing ballet", "Yeti bowling", "Yeti roasting marshmallows", "Yeti sleeping in a hammock", "Yeti on a treadmill", "Yeti as a superhero", "Christmas tree surfing", "Christmas tree skateboarding", "Christmas tree fishing", "Christmas tree playing guitar", "Christmas tree lifting weights", "Christmas tree taking a bath", "Christmas tree riding a bike", "Christmas tree eating spaghetti", "Christmas tree doing yoga", "Christmas tree singing karaoke", "Christmas tree playing basketball", "Christmas tree taking a selfie", "Christmas tree driving a race car", "Christmas tree jumping on a trampoline", "Christmas tree painting a picture", "Christmas tree walking a dog", "Christmas tree flying a kite", "Christmas tree playing golf", "Christmas tree juggling ornaments", "Christmas tree in a hot air balloon", "Christmas tree skydiving", "Christmas tree brushing teeth", "Christmas tree ice skating", "Christmas tree riding a roller coaster", "Christmas tree playing drums", "Christmas tree getting a haircut", "Christmas tree dancing ballet", "Christmas tree bowling", "Christmas tree roasting marshmallows", "Christmas tree sleeping in a hammock", "Christmas tree on a treadmill", "Christmas tree as a superhero", "Scrooge surfing", "Scrooge skateboarding", "Scrooge fishing", "Scrooge playing guitar", "Scrooge lifting weights", "Scrooge taking a bath", "Scrooge riding a bike", "Scrooge eating spaghetti", "Scrooge doing yoga", "Scrooge singing karaoke", "Scrooge playing basketball", "Scrooge taking a selfie", "Scrooge driving a race car", "Scrooge jumping on a trampoline", "Scrooge painting a picture", "Scrooge walking a dog", "Scrooge flying a kite", "Scrooge playing golf", "Scrooge juggling ornaments", "Scrooge in a hot air balloon", "Scrooge skydiving", "Scrooge brushing teeth", "Scrooge ice skating", "Scrooge riding a roller coaster", "Scrooge playing drums", "Scrooge getting a haircut", "Scrooge dancing ballet", "Scrooge bowling", "Scrooge roasting marshmallows", "Scrooge sleeping in a hammock", "Scrooge on a treadmill", "Scrooge as a superhero", "Candy cane surfing", "Candy cane skateboarding", "Candy cane fishing", "Candy cane playing guitar", "Candy cane lifting weights", "Candy cane taking a bath", "Candy cane riding a bike", "Candy cane eating spaghetti", "Candy cane doing yoga", "Candy cane singing karaoke", "Candy cane playing basketball", "Candy cane taking a selfie", "Candy cane driving a race car", "Candy cane jumping on a trampoline", "Candy cane painting a picture", "Candy cane walking a dog", "Candy cane flying a kite", "Candy cane playing golf", "Candy cane juggling ornaments", "Candy cane in a hot air balloon", "Candy cane skydiving", "Candy cane brushing teeth", "Candy cane ice skating", "Candy cane riding a roller coaster", "Candy cane playing drums", "Candy cane getting a haircut", "Candy cane dancing ballet", "Candy cane bowling", "Candy cane roasting marshmallows", "Candy cane sleeping in a hammock", "Candy cane on a treadmill", "Candy cane as a superhero"];
+const TEAMS=['Reindeer','Snowmen','Elves','Penguins','Gingerbread','Nutcrackers'];
+const $=i=>document.getElementById(i),all=s=>document.querySelectorAll(s);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const okCode=c=>/^[A-HJ-NP-Z2-9]{5}$/.test(c),clean=n=>String(n??'').replace(/\s+/g,' ').trim().slice(0,16);
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(n=>n.toString(36)).join('');
+// same seed -> same shuffle on every phone; each team gets every 6th word
+function shuffled(seed){
+  let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);
+  const rnd=()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const a=[...WORDS];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+function newSeed(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return[...crypto.getRandomValues(new Uint8Array(5))].map(n=>A[n%32]).join('')}
+
+let G=null,V=null,net=null;     // G = this phone {seed,host,pid}; V = latest view from the host; net = {send,close}
+
+// ---------- the hub: runs only on the host's phone and owns the game ----------
+let S=null,decks=[],inks=[],links=new Map(),tick=0;   // links: pid -> {send,seen}
+const online=p=>links.has(p),members=t=>Object.keys(S.P).filter(p=>S.P[p].team===t);
+function hubStart(){
+  const d=shuffled(G.seed);decks=TEAMS.map((_,t)=>d.filter((_,i)=>i%6===t));
+  S=ls.get('xt-hub-'+G.seed)||{T:Array.from({length:G.n},()=>({i:0,done:0,skip:0,dr:null})),P:{}};
+  for(const p in S.P)S.P[p].gone=Date.now();        // after a host reload, give drawers 10 s to reconnect
+  inks=S.T.map(()=>new Map());links=new Map([[G.pid,{send:hear,seen:Infinity}]]);
+  clearInterval(tick);tick=setInterval(hubTick,2000);hub(G.pid,{t:'hi'});
+}
+function hubStop(){clearInterval(tick);S=null;links=new Map()}
+function hubTick(){const now=Date.now();for(const[p,l]of links)if(now-l.seen>12000)drop(p,l);sync()}
+function drop(p,l){if(links.get(p)===l){links.delete(p);if(S.P[p])S.P[p].gone=Date.now();sync()}}
+function rotate(t){                               // next connected teammate after the current drawer
+  const m=members(t),k=m.indexOf(S.T[t].dr);
+  for(let j=1;j<=m.length;j++){const p=m[(k+j)%m.length];if(online(p)){S.T[t].dr=p;return}}
+}
+function sync(){
+  S.T.forEach((T,t)=>{const d=S.P[T.dr];if(!d||d.team!==t){T.dr=null;rotate(t)}else if(!online(T.dr)&&Date.now()-(d.gone||0)>10000)rotate(t)});
+  ls.set('xt-hub-'+G.seed,S);
+  const teams=S.T.map((T,t)=>({done:T.done,skip:T.skip,drawer:S.P[T.dr]?.name||'',names:members(t).map(p=>S.P[p].name+(online(p)?'':' (away)'))}));
+  for(const[p,l]of links){
+    const t=S.P[p]?.team,T=S.T[t],draw=!!T&&T.dr===p;
+    l.send({t:'st',teams,team:T?t:-1,name:S.P[p]?.name||'',r:T?T.i:-1,draw,word:draw?decks[t][T.i]||'':null});   // only the drawer's phone is ever sent the word
+  }
+}
+const full=(p,t)=>links.get(p)?.send({t:'all',r:S.T[t].i,s:[...inks[t]]});
+function hub(p,m){
+  if(!S||!m||typeof m!=='object')return;
+  const l=links.get(p);if(l&&l.seen!==Infinity)l.seen=Date.now();
+  const me=S.P[p],t=me?.team,T=S.T[t],draw=T?.dr===p;
+  if(m.t==='hi'){sync();if(T)full(p,t)}
+  else if(m.t==='join'){
+    const n=clean(m.name);if(!n||!S.T[m.team])return;
+    if(me&&t!==m.team)delete S.P[p];              // re-adding puts them last in the new team's order
+    S.P[p]={...S.P[p],name:n,team:m.team};sync();full(p,m.team);
+  }
+  else if((m.t==='next'||m.t==='done')&&draw&&m.r===T.i&&T.i<decks[t].length){
+    T.i++;inks[t].clear();if(m.t==='done'){T.done++;rotate(t)}else T.skip++;sync();
+  }
+  else if(m.t==='ink'&&draw&&m.r===T.i){apply(inks[t],m);for(const q of members(t))if(q!==p)links.get(q)?.send(m)}
+}
+
+// ---------- drawing ----------
+const COL=['#33090f','#c81e3a','#0e7a50','#2460c8','#ef9f1c','#fffaf0'],NAMES=['Black','Red','Green','Blue','Gold','Eraser'];
+const cx=$('cv').getContext('2d');cx.lineCap=cx.lineJoin='round';
+let ink=new Map(),inkKey='',cur=null,col=0;
+function apply(map,m){
+  if(m.k==='c')map.clear();else if(m.k==='u')map.delete(m.id);
+  else if(m.k==='s'&&Array.isArray(m.p)&&m.p.length<5000&&m.o>=0&&m.o<40000&&map.size<3000){
+    const s=map.get(m.id)||{c:+m.c||0,p:[]};m.p.forEach((v,k)=>{s.p[m.o+k]=+v});map.set(m.id,s)}
+}
+function render(){
+  cx.clearRect(0,0,1000,1000);
+  for(const s of ink.values()){
+    cx.strokeStyle=COL[s.c]||COL[0];cx.lineWidth=s.c===5?60:12;cx.beginPath();
+    for(let k=0;k+1<s.p.length;k+=2){if(!k)cx.moveTo(s.p[0],s.p[1]);cx.lineTo(s.p[k],s.p[k+1])}
+    cx.stroke();
+  }
+}
+const sendInk=m=>net?.send({t:'ink',r:V.r,...m});
+function flush(){if(!cur)return;const p=cur.s.p;if(p.length>cur.sent){sendInk({k:'s',id:cur.id,c:cur.s.c,o:cur.sent,p:p.slice(cur.sent)});cur.sent=p.length}}
+setInterval(flush,40);
+const at=e=>{const r=$('cv').getBoundingClientRect(),f=v=>Math.round(Math.max(0,Math.min(1,v))*1000);return[f((e.clientX-r.left)/r.width),f((e.clientY-r.top)/r.height)]};
+$('cv').onpointerdown=e=>{if(!V?.draw||cur)return;$('cv').setPointerCapture(e.pointerId);cur={id:rid(),sent:0,ptr:e.pointerId,s:{c:col,p:at(e)}};ink.set(cur.id,cur.s);render()};
+$('cv').onpointermove=e=>{if(!cur||e.pointerId!==cur.ptr)return;const[x,y]=at(e),p=cur.s.p;if(Math.hypot(x-p.at(-2),y-p.at(-1))<5)return;p.push(x,y);render()};
+$('cv').onpointerup=$('cv').onpointercancel=e=>{if(cur&&e.pointerId===cur.ptr){flush();cur=null}};
+$('cols').innerHTML=COL.map((c,i)=>`<button style="background:${c};color:#33090f;font-size:13px" aria-label="${NAMES[i]}" aria-pressed="${!i}">${i===5?'Rub':''}</button>`).join('');
+[...$('cols').children].forEach((b,i)=>b.onclick=()=>{col=i;[...$('cols').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i))});
+$('undo').onclick=()=>{const id=[...ink.keys()].pop();if(id){cur=null;ink.delete(id);sendInk({k:'u',id});render()}};
+$('clear').onclick=()=>{cur=null;ink.clear();sendInk({k:'c'});render()};
+
+// ---------- every phone: show what the host sends ----------
+function hear(m){
+  if(!G||!m)return;
+  if(m.t==='st'){
+    const was=V;V=m;const key=m.team+'/'+m.r;
+    if(key!==inkKey){inkKey=key;ink=new Map();cur=null;render()}
+    if(!m.draw)cur=null;
+    paint(was);
+  }else if(!V)return;
+  else if(m.t==='all'&&m.r===V.r&&!cur){ink=new Map(m.s);render()}
+  else if(m.t==='ink'&&m.r===V.r&&!V.draw){apply(ink,m);render()}
+}
+function paint(was){
+  const t=V.teams[V.team],on=V.team>=0;
+  if(!was||was.r!==V.r||was.draw!==V.draw)hide();
+  $('tools').hidden=$('mini').hidden=!V.draw;$('cv').hidden=!on;
+  $('now').textContent=!on?'Pick a team to start':V.draw?(V.word?'Your turn to draw':'No words left. Start a new game!'):t.drawer?t.drawer+' is drawing':'Waiting for a drawer';
+  $('next').disabled=$('done').disabled=!V.word;
+  if(document.activeElement!==$('name')&&!$('name').value)$('name').value=V.name||ls.get('xt-name')||'';
+  if(!was||was.team!==V.team||JSON.stringify(was.teams)!==JSON.stringify(V.teams))$('list').replaceChildren(...V.teams.map((x,i)=>{
+    const d=document.createElement('div'),add=(g,s)=>{const e=document.createElement(g);e.textContent=s;d.append(e);return e};
+    d.className='team'+(i===V.team?' me':'');add('b',TEAMS[i]);add('i',x.done).setAttribute('aria-label',x.done+' points');
+    add('span',x.names.join(', ')||'Nobody yet');if(x.drawer)add('span',`Drawing: ${x.drawer}. Skipped: ${x.skip}`);
+    if(i!==V.team)add('button',on?'Switch to this team':'Join this team').onclick=()=>join(i);
+    return d}));
+  if(was&&!was.draw&&V.draw){view('play');navigator.vibrate?.(150)}
+}
+function join(team){
+  const name=clean($('name').value);if(!name){$('terr').textContent='Type your name first.';$('name').focus();return}
+  $('terr').textContent='';ls.set('xt-name',name);net?.send({t:'join',name,team});view('play');
+}
+function view(v){hide();['play','teams','invite'].forEach(x=>$(x).hidden=x!==v);all('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+function hide(){$('mini').textContent='Hold to see your word'}
+function reveal(e){if(!V?.draw)return;e.preventDefault();$('mini').textContent=V.word||'No words left'}   // shown only while held
+{const b=$('mini');b.onpointerdown=reveal;b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if(e.key===' '||e.key==='Enter')reveal(e)};b.onkeyup=b.onblur=hide}
+for(const x of['pointerup','pointercancel','blur'])addEventListener(x,hide);
+for(const k of['next','done'])$(k).onclick=()=>net?.send({t:k,r:V.r});
+all('nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+
+// ---------- connection (PeerJS): guests talk only to the host's phone ----------
+const say=t=>{$('net').textContent=t;$('net').hidden=!t};
+const peerId=()=>'xmas-pictionary-'+G.seed;
+async function lib(){
+  for(const u of['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js']){
+    if(window.Peer)return true;
+    await new Promise(ok=>{const s=document.createElement('script');s.src=u;s.onload=s.onerror=ok;document.head.append(s)});
+  }
+  return !!window.Peer;
+}
+function hostNet(g){
+  let p,dead=false;
+  const up=async()=>{
+    if(dead)return;if(!await lib()){say('No internet. Retrying…');return setTimeout(up,4000)}
+    if(dead)return;p=new Peer(peerId());
+    p.on('open',()=>say(''));
+    p.on('connection',c=>{
+      let id=null,l={send:m=>c.open&&c.send(m),seen:Date.now()};
+      c.on('data',m=>{if(dead||!m)return;
+        if(!id){if(m.t!=='hi'||typeof m.pid!=='string'||m.pid.length>60||m.pid===g.pid)return;id=m.pid;links.set(id,l)}
+        else if(links.get(id)!==l)links.set(id,l);
+        l.seen=Date.now();hub(id,m)});
+      c.on('close',()=>{if(!dead&&id)drop(id,l)});
+    });
+    p.on('disconnected',()=>{if(!dead&&!p.destroyed)setTimeout(()=>{if(!dead&&!p.destroyed&&p.disconnected)p.reconnect()},2000)});
+    p.on('error',e=>{if(dead)return;if(e.type==='unavailable-id'){say('Reopening the game…');p.destroy();setTimeout(up,3000)}else if(e.type!=='peer-unavailable')say('Connection trouble. New players may not be able to join yet.')});
+  };
+  up();
+  return{send:m=>hub(g.pid,m),close(){dead=true;p?.destroy()}};
+}
+function guestNet(g){
+  let p,c,dead=false,last=0,busy=0;
+  const dial=async()=>{
+    if(dead||Date.now()<busy)return;busy=Date.now()+8000;
+    say(V?'Reconnecting…':'Connecting to the host…');
+    if(!await lib()){say('No internet. Retrying…');busy=0;return}
+    if(dead)return;p?.destroy();p=new Peer();const q=p;
+    q.on('open',()=>{if(q!==p||dead)return;const k=c=q.connect(peerId(),{reliable:true});
+      k.on('open',()=>{last=Date.now();k.send({t:'hi',pid:g.pid})});
+      k.on('data',m=>{if(k!==c||dead)return;last=Date.now();say('');hear(m)});
+      k.on('close',()=>{if(k===c){last=0;busy=0}})});
+    q.on('error',e=>{if(q!==p||dead)return;last=0;say(e.type==='peer-unavailable'?'Can’t find that game. Is the host’s page open?':'Connection trouble. Retrying…')});
+  };
+  const iv=setInterval(()=>{if(c?.open&&Date.now()-last<12000)c.send({t:'ping'});else dial()},3000);dial();
+  return{send:m=>c?.open&&c.send(m),close(){dead=true;clearInterval(iv);p?.destroy()}};
+}
+
+// ---------- start, resume, leave ----------
+let lock=null;
+const awake=async()=>{try{if(G&&!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{hide();awake()});
+addEventListener('pointerdown',()=>{if(!lock||lock.released)awake()});
+function stop(){net?.close();net=null;hubStop();V=null;G=null;inkKey='';lock?.release?.().catch(()=>{});lock=null}
+function play(g){
+  stop();G=g;ls.set('xt-'+g.seed,g);ls.set('xt-last',g.seed);
+  if(location.hash.slice(1)!==g.seed)location.hash=g.seed;
+  $('start').hidden=true;$('game').hidden=false;$('helpslot').append($('help'));$('big').textContent=g.seed;$('keep').hidden=!g.host;
+  $('list').replaceChildren();$('now').textContent='Connecting…';$('tools').hidden=$('mini').hidden=$('cv').hidden=true;
+  drawQR(location.href.split('#')[0]+'#'+g.seed);say('');view(g.host?'invite':'teams');
+  if(g.host){net=hostNet(g);hubStart()}else net=guestNet(g);
+  awake();
+}
+const open=seed=>play(ls.get('xt-'+seed)||{seed,host:false,pid:rid()});
+$('host').onclick=()=>play({seed:newSeed(),host:true,pid:rid(),n:$('nt').selectedIndex+1});
+$('join').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toUpperCase();okCode(c)?open(c):$('err').textContent='Enter the 5-character code from the host.'};
+$('leave').onclick=()=>{stop();history.replaceState(null,'',location.pathname+location.search);home()};
+function home(){$('start').append($('help'));$('start').hidden=false;$('game').hidden=true;const l=ls.get('xt-last');$('resume').hidden=!l;$('resume').textContent='Resume game '+l;$('resume').onclick=()=>open(l)}
+function drawQR(t){
+  const q=new QRCode(-1,QRLevel.M);q.addData(t);q.make();const n=q.getModuleCount();let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+4} ${r+4}h1v1h-1z`;
+  $('qr').innerHTML=`<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><path d="${d}"/></svg>`;
+}
+
+const fromHash=()=>{const c=location.hash.slice(1).toUpperCase();return okCode(c)?c:''};
+addEventListener('hashchange',()=>{const c=fromHash();if(c&&c!==G?.seed)open(c)});
+home();if(fromHash())open(fromHash());
+}
+</script></body></html>
