@@ -30,19 +30,20 @@ canvas{width:100%;aspect-ratio:1;background:var(--paper);border-radius:14px;disp
 .team{background:var(--deep);border-radius:14px;padding:12px 14px;margin:10px 0;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
 .team b{font:400 25px/1.1 Lobster,cursive}.team i{font:800 34px/1 Nunito,sans-serif;color:var(--gold)}.team span{grid-column:1/-1;overflow-wrap:anywhere}.team button{grid-column:1/-1;margin-top:6px}
 .team.me{outline:3px solid var(--gold)}select{font:800 17px Nunito,system-ui,sans-serif;min-height:48px;border-radius:12px;border:0;padding:8px;background:var(--paper);color:var(--ink);width:100%}
-label{display:block;text-align:left;font-weight:800}#name{text-transform:none}#now{font-size:27px;margin:12px 0 8px;overflow-wrap:anywhere}#mini{min-height:60px;font-size:21px}
+label{display:block;text-align:left;font-weight:800}#name{text-transform:none}#now{font-size:27px;margin:12px 0 8px;overflow-wrap:anywhere}#top{display:flex;gap:12px;align-items:center;justify-content:center}#clock{font-size:34px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}#clock.low{background:var(--gold);color:var(--ink);border-radius:10px;padding:4px 10px}#mini{min-height:60px;font-size:21px}
 </style></head><body><main>
 <section id="start">
 <h1>Christmas Pictionary</h1>
 <svg viewBox="0 0 400 250" role="img" aria-label="A snowman beside a Christmas tree"><path d="M0 205Q200 165 400 205V250H0Z" fill="#fffaf0"/><path d="M270 25l55 70h-28l42 55h-32l45 55H188l45-55h-32l42-55h-28z" fill="#0e4d39"/><path d="M270 5l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#ffcf5c"/><g fill="#ffcf5c"><circle cx="262" cy="80" r="7"/><circle cx="300" cy="135" r="7"/><circle cx="225" cy="185" r="7"/></g><g fill="#e8455c"><circle cx="285" cy="105" r="7"/><circle cx="240" cy="140" r="7"/><circle cx="310" cy="185" r="7"/><circle cx="270" cy="170" r="7"/></g><circle cx="105" cy="180" r="45" fill="#fffaf0" stroke="#d9c9b5" stroke-width="2"/><circle cx="105" cy="112" r="31" fill="#fffaf0" stroke="#d9c9b5" stroke-width="2"/><path d="M70 88h70v-9H124V42H86v37H70z" fill="#33090f"/><path d="M86 66h38v12H86z" fill="#ffcf5c"/><circle cx="95" cy="106" r="4"/><circle cx="115" cy="106" r="4"/><path d="M105 113l28 6-28 5z" fill="#ef7d22"/><path d="M78 138q27 14 54 0v12q-27 12-54 0z" fill="#0e4d39"/></svg>
-<div class="row"><select id="nt" aria-label="Number of teams"><option>1 team<option selected>2 teams<option>3 teams<option>4 teams<option>5 teams<option>6 teams</select><button class="go" id="host">Host a game</button></div>
+<div class="row"><label>Teams<select id="nt"><option>1 team<option selected>2 teams<option>3 teams<option>4 teams<option>5 teams<option>6 teams</select></label><label>Turn timer<select id="sec"><option value="30">30 seconds<option value="45" selected>45 seconds<option value="60">60 seconds<option value="90">90 seconds<option value="120">2 minutes<option value="0">No timer</select></label></div>
+<button class="go wide" id="host">Host a game</button>
 <button class="wide" id="resume" hidden></button>
 <form class="row" id="join"><input id="code" maxlength="5" autocomplete="off" aria-label="Game code" placeholder="Game code"><button>Join</button></form>
 <p id="err" role="status"></p>
 <details id="help"><summary>How to set up and play</summary>
-<h3>Host</h3><ol><li>Choose how many teams, then tap Host a game.</li><li>Let everyone scan the QR code on the Invite tab, or read out the 5-character code.</li><li>To play too, open Teams, type your name and join one.</li><li>Keep this page open and your phone awake. It runs the game for everyone.</li></ol>
+<h3>Host</h3><ol><li>Choose how many teams and how long each turn lasts, then tap Host a game.</li><li>Let everyone scan the QR code on the Invite tab, or read out the 5-character code.</li><li>To play too, open Teams, type your name and join one.</li><li>Keep this page open and your phone awake. It runs the game for everyone.</li></ol>
 <h3>Players</h3><ol><li>Scan the QR code, or type the code on this page and tap Join.</li><li>Type your name and tap a team. You need at least two people per team.</li></ol>
-<h3>Playing</h3><ul><li>Every team plays at the same time with its own words.</li><li>If it says Your turn to draw, hold the gold button to see your word. Let go to hide it.</li><li>Draw. No letters, numbers or talking. Teammates see it live and guess out loud.</li><li>Guessed it? The drawer taps Complete for a point, and the next teammate draws.</li><li>Stuck? Next word skips it, and the same person keeps drawing.</li></ul>
+<h3>Playing</h3><ul><li>Every team plays at the same time with its own words.</li><li>If it says Your turn to draw, hold the gold button to see your word. Let go to hide it.</li><li>Draw. No letters, numbers or talking. Teammates see it live and guess out loud.</li><li>The timer starts when the drawer first looks at the word. If it runs out, there’s no point and the next teammate draws.</li><li>Guessed it? The drawer taps Complete for a point, and the next teammate draws.</li><li>Stuck? Next word skips it. The same person keeps drawing and the clock keeps running.</li></ul>
 <h3>If something goes wrong</h3><ul><li>Can’t find the game: check that the host’s page is open, then reload yours.</li><li>Won’t connect: put every phone on the same Wi-Fi and turn off any VPN.</li><li>Closed the page: open it again and tap Resume game. Your team and score are kept.</li></ul>
 </details>
 </section>
@@ -50,7 +51,7 @@ label{display:block;text-align:left;font-weight:800}#name{text-transform:none}#n
 <nav><button data-v="play">Play</button><button data-v="teams">Teams</button><button data-v="invite">Invite</button></nav>
 <p id="net" role="status" hidden></p>
 <div id="play">
-<h2 id="now"></h2>
+<div id="top"><h2 id="now"></h2><b id="clock" role="timer" hidden></b></div>
 <button class="wide go peek" id="mini"></button>
 <canvas id="cv" width="1000" height="1000" aria-label="Your team's drawing"></canvas>
 <div id="tools"><div id="cols"></div>
@@ -1339,25 +1340,30 @@ let S=null,decks=[],inks=[],links=new Map(),tick=0;   // links: pid -> {send,see
 const online=p=>links.has(p),members=t=>Object.keys(S.P).filter(p=>S.P[p].team===t);
 function hubStart(){
   const d=shuffled(G.seed);decks=TEAMS.map((_,t)=>d.filter((_,i)=>i%6===t));
-  S=ls.get('xt-hub-'+G.seed)||{T:Array.from({length:G.n},()=>({i:0,done:0,skip:0,dr:null})),P:{}};
+  S=ls.get('xt-hub-'+G.seed)||{T:Array.from({length:G.n},()=>({i:0,done:0,skip:0,dr:null,end:0})),P:{}};
   for(const p in S.P)S.P[p].gone=Date.now();        // after a host reload, give drawers 10 s to reconnect
   inks=S.T.map(()=>new Map());links=new Map([[G.pid,{send:hear,seen:Infinity}]]);
-  clearInterval(tick);tick=setInterval(hubTick,2000);hub(G.pid,{t:'hi'});
+  clearInterval(tick);tick=setInterval(hubTick,250);for(const T of S.T)T.end=0;hub(G.pid,{t:'hi'});
 }
 function hubStop(){clearInterval(tick);S=null;links=new Map()}
-function hubTick(){const now=Date.now();for(const[p,l]of links)if(now-l.seen>12000)drop(p,l);sync()}
+let beat=0;
+function hubTick(){
+  const now=Date.now();
+  S.T.forEach((T,t)=>{if(T.end&&now>=T.end){T.i++;T.skip++;T.end=0;T.why='time';inks[t].clear();rotate(t);sync()}});   // time's up: no point, next drawer
+  if(++beat%8)return;
+  for(const[p,l]of links)if(now-l.seen>12000)drop(p,l);sync()}
 function drop(p,l){if(links.get(p)===l){links.delete(p);if(S.P[p])S.P[p].gone=Date.now();sync()}}
 function rotate(t){                               // next connected teammate after the current drawer
   const m=members(t),k=m.indexOf(S.T[t].dr);
   for(let j=1;j<=m.length;j++){const p=m[(k+j)%m.length];if(online(p)){S.T[t].dr=p;return}}
 }
 function sync(){
-  S.T.forEach((T,t)=>{const d=S.P[T.dr];if(!d||d.team!==t){T.dr=null;rotate(t)}else if(!online(T.dr)&&Date.now()-(d.gone||0)>10000)rotate(t)});
+  S.T.forEach((T,t)=>{const d=S.P[T.dr],was=T.dr;if(!d||d.team!==t){T.dr=null;rotate(t)}else if(!online(T.dr)&&Date.now()-(d.gone||0)>10000)rotate(t);if(T.dr!==was)T.end=0});
   ls.set('xt-hub-'+G.seed,S);
   const teams=S.T.map((T,t)=>({done:T.done,skip:T.skip,drawer:S.P[T.dr]?.name||'',names:members(t).map(p=>S.P[p].name+(online(p)?'':' (away)'))}));
   for(const[p,l]of links){
     const t=S.P[p]?.team,T=S.T[t],draw=!!T&&T.dr===p;
-    l.send({t:'st',teams,team:T?t:-1,name:S.P[p]?.name||'',r:T?T.i:-1,draw,word:draw?decks[t][T.i]||'':null});   // only the drawer's phone is ever sent the word
+    l.send({t:'st',teams,team:T?t:-1,name:S.P[p]?.name||'',r:T?T.i:-1,draw,sec:G.sec|0,left:T?.end?Math.max(0,T.end-Date.now()):null,why:T?.why||'',word:draw?decks[t][T.i]||'':null});   // only the drawer's phone is ever sent the word
   }
 }
 const full=(p,t)=>links.get(p)?.send({t:'all',r:S.T[t].i,s:[...inks[t]]});
@@ -1372,8 +1378,9 @@ function hub(p,m){
     S.P[p]={...S.P[p],name:n,team:m.team};sync();full(p,m.team);
   }
   else if((m.t==='next'||m.t==='done')&&draw&&m.r===T.i&&T.i<decks[t].length){
-    T.i++;inks[t].clear();if(m.t==='done'){T.done++;rotate(t)}else T.skip++;sync();
+    T.i++;T.why='';inks[t].clear();if(m.t==='done'){T.done++;T.end=0;rotate(t)}else T.skip++;sync();
   }
+  else if(m.t==='go'&&draw&&G.sec&&!T.end&&decks[t][T.i]){T.end=Date.now()+G.sec*1000;sync()}   // clock starts at the drawer's first look
   else if(m.t==='ink'&&draw&&m.r===T.i){apply(inks[t],m);for(const q of members(t))if(q!==p)links.get(q)?.send(m)}
 }
 
@@ -1418,7 +1425,17 @@ function hear(m){
   else if(m.t==='all'&&m.r===V.r&&!cur){ink=new Map(m.s);render()}
   else if(m.t==='ink'&&m.r===V.r&&!V.draw){apply(ink,m);render()}
 }
+let endAt=0,upTill=0;
+function clock(){
+  if(!V)return;const c=$('clock'),up=Date.now()<upTill,n=endAt?Math.max(0,Math.ceil((endAt-Date.now())/1000)):V.sec;
+  c.hidden=V.team<0||!V.sec||!V.teams[V.team].drawer;c.textContent=up?'Time’s up!':n>=60?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):n;
+  c.classList.toggle('low',up||!!endAt&&n<=10);
+}
+setInterval(clock,200);
 function paint(was){
+  endAt=V.left==null?0:Date.now()+V.left;
+  if(was&&was.team===V.team&&was.r!==V.r&&V.why==='time'){upTill=Date.now()+2500;navigator.vibrate?.([200,80,200])}
+  clock();
   const t=V.teams[V.team],on=V.team>=0;
   if(!was||was.r!==V.r||was.draw!==V.draw)hide();
   $('tools').hidden=$('mini').hidden=!V.draw;$('cv').hidden=!on;
@@ -1439,7 +1456,7 @@ function join(team){
 }
 function view(v){hide();['play','teams','invite'].forEach(x=>$(x).hidden=x!==v);all('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 function hide(){$('mini').textContent='Hold to see your word'}
-function reveal(e){if(!V?.draw)return;e.preventDefault();$('mini').textContent=V.word||'No words left'}   // shown only while held
+function reveal(e){if(!V?.draw)return;e.preventDefault();$('mini').textContent=V.word||'No words left';if(V.sec&&V.left==null)net?.send({t:'go'})}   // shown only while held
 {const b=$('mini');b.onpointerdown=reveal;b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if(e.key===' '||e.key==='Enter')reveal(e)};b.onkeyup=b.onblur=hide}
 for(const x of['pointerup','pointercancel','blur'])addEventListener(x,hide);
 for(const k of['next','done'])$(k).onclick=()=>net?.send({t:k,r:V.r});
@@ -1508,7 +1525,7 @@ function play(g){
   awake();
 }
 const open=seed=>play(ls.get('xt-'+seed)||{seed,host:false,pid:rid()});
-$('host').onclick=()=>play({seed:newSeed(),host:true,pid:rid(),n:$('nt').selectedIndex+1});
+$('host').onclick=()=>play({seed:newSeed(),host:true,pid:rid(),n:$('nt').selectedIndex+1,sec:+$('sec').value});
 $('join').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toUpperCase();okCode(c)?open(c):$('err').textContent='Enter the 5-character code from the host.'};
 $('leave').onclick=()=>{stop();history.replaceState(null,'',location.pathname+location.search);home()};
 function home(){$('start').append($('help'));$('start').hidden=false;$('game').hidden=true;const l=ls.get('xt-last');$('resume').hidden=!l;$('resume').textContent='Resume game '+l;$('resume').onclick=()=>open(l)}
